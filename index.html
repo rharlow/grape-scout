@@ -736,7 +736,7 @@ function bottleRow(w,index){
  <div class="bottle-meta"><b>${w.year}</b> · ${w.points} bottle pts</div>
  <strong>${w.name}</strong>
  <div class="evidence">${link(w.review,w.critic)}${local?' · '+local:''}</div>
- </div><b class="cost">${w.price.toFixed(2)}</b></li>`
+ </div><b class="cost">$${w.price.toFixed(2)}</b></li>`
 }
 function topWines(key){
  const r=find(key), list=ranked(r)
