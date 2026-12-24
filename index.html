@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8e9">
+<meta name="description" content="Scout great wine vintages by year, place and grape, with Michigan bottle picks and reviews.">
+<title>Grape Scout · Vintage finder</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1NiI+CjxnIHN0cm9rZT0iIzM2MTgyNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNyI+CjxwYXRoIGQ9Ik0yNiAxN1ExNyAzIDggN1E4IDE3IDI2IDE3TTI2IDE3UTI4IDEgNDMgM1E0MCAxNyAyNiAxN1oiIGZpbGw9IiNhM2I1NTQiLz4KPHBhdGggZD0iTTI0IDE3UTI3IDYgMjIgMyIgZmlsbD0ibm9uZSIvPgo8cGF0aCBmaWxsPSIjYjYyZDUwIiBkPSJNMzQgNDJhMTAgMTAgMCAxIDEgLTE5IDBhMTAgMTAgMCAwIDEgLTcgLTE1YTkgOSAwIDAgMSAxMSAtMTJxNSAtNSAxMSAwYTkgOSAwIDAgMSAxMSAxM2ExMCAxMCAwIDAgMSAtNyAxNFoiLz4KPHBhdGggZD0iTTExIDIycTEgLTMgNCAtM20zIDZ2NG0xMyAtNHY0bS0xNCA1cTcgMTAgMTUgLTEiIHN0cm9rZT0iI2ZmZjZkOSIgZmlsbD0ibm9uZSIvPgo8L2c+PC9zdmc+Cg==">
+
+<style>*{box-sizing:border-box}
+:root{--paper:#fff8e9;--white:#fffdf7;--ink:#361827;--wine:#a32344;--muted:#735e60;--line:#d3c4b5;--serif:Georgia,'Times New Roman',serif;--shadow:0 3px 0 #3c172414}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,select,input{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
+button,select,a{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-weight:650}
+a{color:inherit;text-underline-offset:3px}
+button:hover,a:hover{color:var(--wine)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #b43f63;outline-offset:3px}
+i{display:inline-flex;flex:none}i svg{width:20px;height:20px}
+.wrap{width:min(1120px,90%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.head,nav,.brand,.bar,#tabs,.tools,.search,.sort,.summary,.foot,footer,.row{display:flex;align-items:center}
+.head,.bar,.summary,.foot,footer,.row{justify-content:space-between}
+.head{height:78px}
+.brand{font:900 32px/1 var(--serif);letter-spacing:-1.8px;gap:7px;text-decoration:none}
+nav{gap:28px}nav button{font-size:15px;min-height:42px;position:relative}
+nav [aria-pressed=true]{color:var(--wine)}
+nav [aria-pressed=true]:after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:3px;background:var(--wine);border-radius:50%}
+#count{background:#f3e4d7;font-size:12px;padding:2px 6px;border-radius:8px}
+.help svg{width:24px;height:24px}
+.cover{border-bottom:1px solid var(--line);background:#fff3db}
+.hero{position:relative;padding:40px 0 45px;isolation:isolate}
+.scout{width:46%;height:99%;object-fit:contain;position:absolute;right:-1%;bottom:0;z-index:-1}
+#shops{text-transform:uppercase;font-size:12px;font-weight:750;color:var(--wine);letter-spacing:1.6px;gap:6px}
+#shops svg{width:16px;height:16px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(50px,5.5vw,78px)/1.13 var(--serif);letter-spacing:-.066em;margin:6px 0 12px}
+h1 em{position:relative;color:var(--wine);font-weight:600}
+h1 svg{position:absolute;width:97%;bottom:0;left:4%;transform:rotate(-2deg)}
+.intro p{font-size:17px;letter-spacing:-.2px}
+.tools{gap:12px;margin-top:26px;width:53%}
+.search,.primary,.btn{border-radius:14px;border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);min-height:54px}
+.search{min-width:0;flex:1;background:var(--white);padding:0 16px;gap:11px}
+.search svg{width:23px;height:23px}
+.search input{flex:1;width:100%;height:46px;outline:0}
+.search:focus-within{border-color:var(--wine);box-shadow:0 3px 0 var(--wine)}
+.search input::placeholder{color:#816f71}
+.primary,.btn{background:var(--ink);color:var(--white);padding:0 20px;box-shadow:0 3px 0 #1e0811;text-decoration:none}
+.primary:hover,.btn:hover{background:#66243c;color:white}
+.primary:active,.btn:active{transform:translateY(2px);box-shadow:none}
+#filterCount{background:white;color:var(--ink);border-radius:50%;font-size:12px;padding:1px 5px}
+#active:not(:empty){display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+#active button{padding:6px 12px;font-size:14px;border-radius:30px;background:#fbe0d7}
+#active button:last-child{background:none;text-decoration:underline}
+.bar{margin:29px 0 23px}
+#tabs{gap:9px}
+#tabs button,.sort{padding:10px 16px;min-height:44px;border-radius:30px;font-size:15px;border:1px solid #ccb9ac}
+#tabs [aria-pressed=true]{color:var(--white);background:var(--wine);border-color:var(--wine)}
+#tabs [data-mode=hunt][aria-pressed=true] svg{fill:#ffda73;stroke:#ffda73}
+.sort{border:none;position:relative;gap:8px;font-size:14px;padding:0;font-weight:600}
+.sort i{pointer-events:none;position:absolute;left:0}
+.sort i:last-child{left:auto;right:0}
+.sort i:last-child svg{width:16px}
+select{appearance:none}
+.sort select{padding:10px 22px 10px 27px}
+.summary{margin-bottom:18px;gap:10px}
+h2{font:700 32px/1.15 var(--serif);letter-spacing:-1.3px}
+#results{font-size:14px;color:var(--muted);text-align:right}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{position:relative;border:1px solid #bda99c;box-shadow:var(--shadow);border-radius:19px;background:var(--white);display:flex;flex-direction:column;isolation:isolate;transition:transform .16s,box-shadow .16s}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 5px 0 #3c172426;border-color:#896673}}
+.scene{position:relative;border-radius:18px 18px 0 0;overflow:hidden;aspect-ratio:3.42}
+.print{width:100%;height:100%;display:block}
+.year{position:absolute;left:5.5%;top:11%;font:bold clamp(38px,3.7vw,52px)/1.1 var(--serif);letter-spacing:-.065em}
+.save,#close{position:absolute;top:12px;right:12px;border-radius:50%;background:var(--white);color:var(--ink);width:39px;height:39px;border:1px solid #36182736;z-index:2}
+.save[aria-pressed=true]{color:var(--wine)}.save[aria-pressed=true] svg{fill:currentColor}
+.bio{display:flex;gap:7px;justify-content:space-between;align-items:center;padding:17px 19px 16px;flex:1}
+.country,.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase;display:flex;align-items:center;gap:7px;color:var(--muted)}
+.country span{font-size:17px;line-height:1}
+h3{font:700 28px/1.1 var(--serif);letter-spacing:-1.2px;margin:6px 0}
+.open{text-align:left;font:inherit;letter-spacing:inherit}
+.open:after{content:'';position:absolute;inset:0;border-radius:18px;z-index:1}
+.grape{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;line-height:1.3}
+.grape:before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:#ae2948}
+.grape.white:before{background:#f3c052;border:1px solid #ae8217}
+.seal{width:64px;height:64px;flex:none;background:#ffedbc;color:#532c1d;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;outline:1px dashed #b58942;outline-offset:-5px}
+.seal b{font:bold 27px/.96 var(--serif);letter-spacing:-1px}
+.seal small{font-size:8px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;margin-top:4px}
+.seal.low{background:#f7d6ce;outline-color:#b76868}
+.foot{border-top:1px dashed var(--line);margin:0 19px;padding:14px 0;gap:8px;font-size:14px}
+.foot strong{color:var(--wine);white-space:nowrap}
+.foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.foot i svg{width:17px}
+.caution{color:#9f263a;font-size:13px;font-weight:650;padding:0 19px 13px}
+#more{display:flex;justify-content:center;margin:32px auto;flex-wrap:wrap;gap:12px}
+.outline{border:1px solid var(--ink);border-radius:12px;min-height:46px;padding:9px 16px}
+footer{border-top:1px solid var(--line);padding:24px 0 38px;font-size:13px;color:var(--muted)}
+.empty{text-align:center;grid-column:1/-1;padding:42px 0}.empty p{margin:10px auto 22px;max-width:450px}
+dialog{max-height:90dvh;width:min(510px,94vw);padding:0;border:1px solid var(--ink);background:var(--white);border-radius:23px;color:var(--ink);box-shadow:0 14px 70px #36182733}
+dialog::backdrop{background:#29101eb0}
+body:has(dialog[open]){overflow:hidden}
+#content{padding:30px 25px}#content h2{padding-right:35px;margin-bottom:12px}
+#content p{margin:10px 0 16px;color:#584449;font-size:15px}
+#content h3{font-size:23px;margin-top:18px}
+#content a:not(.btn){font-weight:600;color:var(--wine)}
+#content .row{gap:10px}
+#content .grape{margin-top:-4px}
+#content .eyebrow{margin:0 0 9px}
+#content .seal{margin-top:14px}
+#content hr{border:none;border-top:1px dashed var(--line);margin:20px 0}
+#content .note{font-size:13px;color:var(--muted)}
+#content .links{display:flex;flex-direction:column;gap:10px;font-size:15px}
+#content .links a{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none}
+#content .primary,.btn{width:100%;min-height:47px}
+.years{display:flex;gap:6px;margin:14px 0}
+.years button{flex:1;flex-direction:column;gap:4px;border-radius:10px;border:1px solid var(--line);padding:9px 1px;font-size:13px}
+.years b{font:700 21px var(--serif)}.years .current{color:white;background:var(--wine);border-color:var(--wine)}
+.warning{background:#ffe9df;padding:14px;border-radius:12px;margin:14px 0}
+#content .warning p{margin:4px 0 8px;font-size:14px}
+.warning a{display:block;margin-top:7px;font-size:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px 12px;margin:20px 0}
+.fields label{display:block;min-width:0;font-size:14px;font-weight:650}
+.fields select{width:100%;appearance:auto;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:16px;font-weight:400;min-height:46px;padding:5px;margin-top:5px}
+#toast{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:15px;background:var(--ink);color:white;z-index:5;box-shadow:var(--shadow);white-space:nowrap}
+@media(max-width:1010px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wrap{width:92%}.hero{padding:30px 0}.tools{width:59%}.scout{width:41%}
+ .intro p{font-size:15px}.search{padding:0 12px}.primary{padding:0 15px}
+ .year{font-size:48px}
+}
+@media(max-width:750px){
+ .head{height:62px}.brand{font-size:25px;letter-spacing:-1.4px;gap:3px}.brand img{width:33px;height:36px}
+ nav{gap:17px}nav button{font-size:14px;gap:5px}#home{display:none}
+ .hero{padding:22px 0 24px}.intro p{display:none}
+ h1{font-size:clamp(36px,7vw,48px);line-height:1;margin:5px 0 0;max-width:58%}
+ .tools{width:100%;margin-top:22px;gap:9px}
+ .scout{width:45%;height:65%;top:0;right:-2%}
+ .search,.primary{min-height:46px;border-radius:12px;box-shadow:0 2px 0 var(--ink)}
+ .search{gap:8px}.search input{height:42px}.search svg{width:20px;height:20px}
+ #shops{font-size:10px;letter-spacing:1.1px;gap:3px}#shops svg{width:14px}
+ .bar{margin:20px 0 16px;display:block;position:relative}
+ #tabs{gap:6px;justify-content:space-between}#tabs button{padding:8px 10px;flex:auto;gap:5px;min-height:40px;font-size:14px}
+ #tabs svg{width:16px}
+ .summary{display:block;margin-bottom:12px;padding-right:128px;min-height:44px}
+ .summary h2{font-size:25px;letter-spacing:-1.1px}#results{font-size:12px}
+ .sort{position:absolute;right:0;top:calc(100% + 18px);font-size:13px;min-height:38px}
+ .sort i svg{width:17px}.sort select{padding:10px 17px 10px 22px}
+ #cards{gap:15px}.bio{padding:13px}.foot{margin:0 13px}.year{font-size:37px}
+ .seal{width:56px;height:56px}.seal b{font-size:23px}.seal small{font-size:7px}
+ h3{font-size:23px}.country{font-size:10px}.grape,.foot{font-size:13px}
+ .save{top:8px;right:8px;width:36px;height:36px}
+ footer{flex-direction:column;gap:15px;text-align:center}
+}
+@media(max-width:590px){
+ .wrap{width:91%}.brand{font-size:24px}nav{gap:13px}
+ h1{font-size:clamp(34px,9.4vw,46px)}h1 em{display:block;width:fit-content}
+ .scout{width:53%;right:-4%;height:69%}
+ #cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:28% 1fr;grid-template-rows:1fr auto;overflow:hidden;border-radius:15px}
+ .scene{aspect-ratio:auto;border-radius:0;grid-row:1/3;min-height:144px}
+ .print{position:absolute;width:244%;height:70%;left:-95%;bottom:0}
+ .year{width:100%;text-align:center;left:0;top:10%;font-size:clamp(29px,8.6vw,42px)}
+ .bio{padding:14px 10px 12px 13px;align-items:flex-start}
+ .bio>div:first-child{padding-right:30px}
+ .bio h3{margin:7px 0 6px;font-size:clamp(22px,5.5vw,27px)}
+ .bio .seal{position:absolute;left:14%;transform:translateX(-50%);bottom:9%;width:52px;height:52px;box-shadow:0 1px 3px #35112255}
+ .foot{padding:10px 0 12px;grid-column:2;min-width:0;gap:6px}
+ .caution{grid-column:2;padding:0 10px 10px 13px}
+ .save{border:none;top:4px;right:3px;background:transparent;width:42px;height:42px}
+ #filters span{display:none}#filters{padding:0 14px}
+ #tabs button{padding:8px 6px;font-size:13px}
+ #content{padding:26px 18px}
+ .years{gap:4px}.years button{font-size:12px}
+ #content h2{font-size:28px}
+}
+@media(max-width:365px){#tabs i,.sort i:first-child{display:none}.sort select{padding-left:0}.summary{padding-right:101px}.brand{font-size:21px}#count{display:none}.bio .country{letter-spacing:.5px}.bio h3{font-size:20px}.foot span{font-size:12px}.bio>div:first-child{padding-right:17px}.save{right:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+<a href="" class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1NiI+CjxnIHN0cm9rZT0iIzM2MTgyNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuNyI+CjxwYXRoIGQ9Ik0yNiAxN1ExNyAzIDggN1E4IDE3IDI2IDE3TTI2IDE3UTI4IDEgNDMgM1E0MCAxNyAyNiAxN1oiIGZpbGw9IiNhM2I1NTQiLz4KPHBhdGggZD0iTTI0IDE3UTI3IDYgMjIgMyIgZmlsbD0ibm9uZSIvPgo8cGF0aCBmaWxsPSIjYjYyZDUwIiBkPSJNMzQgNDJhMTAgMTAgMCAxIDEgLTE5IDBhMTAgMTAgMCAwIDEgLTcgLTE1YTkgOSAwIDAgMSAxMSAtMTJxNSAtNSAxMSAwYTkgOSAwIDAgMSAxMSAxM2ExMCAxMCAwIDAgMSAtNyAxNFoiLz4KPHBhdGggZD0iTTExIDIycTEgLTMgNCAtM20zIDZ2NG0xMyAtNHY0bS0xNCA1cTcgMTAgMTUgLTEiIHN0cm9rZT0iI2ZmZjZkOSIgZmlsbD0ibm9uZSIvPgo8L2c+PC9zdmc+Cg==" width="42" height="48" alt="">Grape Scout</a>
+<nav aria-label="Main"><button id="home" aria-pressed="true"><i data-icon="compass"></i>Discover</button><button id="saved"><i data-icon="bookmark"></i>Saved<span id="count">0</span></button><button class="help" aria-label="About Grape Scout" id="help"><i data-icon="help"></i></button></nav>
+</div></header>
+<main>
+<div class="cover"><div class="wrap hero">
+<div class="intro"><button id="shops"><i data-icon="pin"></i> Grand Rapids, MI <i data-icon="down"></i></button>
+<h1>Find a great <em>year.<svg viewBox="0 0 145 13" aria-hidden="true"><path fill="currentColor" d="M1 11Q69 -7 143 6Q145 8 141 9Q66 4 5 13Z"/></svg></em></h1>
+<p>Scout the best vintages by region, grape and price.</p></div>
+<img class="scout" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMzAyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzNjE4MjciIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8ZGVmcz4KIDxwYXRoIGlkPSJzdGFyIiBkPSJNMCAtMTdRMSAtMSAxMiAwUTEgMSAwIDE3US0xIDEgLTEyIDBRLTEgLTEgMCAtMTciIGZpbGw9IiNmOWJlMzkiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiA8ZyBpZD0idmluZSIgc3Ryb2tlLXdpZHRoPSIyLjgiIGZpbGw9IiM4ZjlhNTUiPgogPHBhdGggZD0iTTAgMFEtOCAtNTIgLTYxIC03NVEtMzUgLTE5IDAgME0tMjUgLTMyUS0yNSAtNzUgLTExIC04M1E2IC01MiAtMjUgLTMyTS0xMyAtOVEtNTYgLTQwIC03OSAtMjNRLTQ5IDMgLTEzIC05TS01MiAtMzNRLTg3IC00OSAtNzUgLTY0US02MiAtNzcgLTYwIC02MVEtNTkgLTU0IC02NiAtNTYiIC8+CiA8cGF0aCBkPSJNLTM4IC00NUw5IDEwTS0xNiAtNjBMLTI0IC0zNE0tNTUgLTIwTC0xNiAtMTAiIGZpbGw9Im5vbmUiLz4KIDwvZz4KPC9kZWZzPgo8cGF0aCBmaWxsPSIjZmZkYjljIiBzdHJva2U9Im5vbmUiIGQ9Ik0xMzYgMjU5YTE1OCAxMjUgMCAxIDEgMzAyIDBaIi8+CjxnIHN0cm9rZS13aWR0aD0iMi42Ij4KPHBhdGggZD0iTTIwIDI2MHE4MiAtNjEgMTY5IC0zMHQxNzcgNXE5NiAtNDQgMTgxIDIwIiBmaWxsPSIjZWQ5Nzc0Ii8+CjxwYXRoIGQ9Ik0xNSAyNjRROTcgMjQ4IDE2NSAyNTlRMzM1IDI4MyA0NTIgMjUzUTQ3OSAyNDkgNTQwIDI2NSIgZmlsbD0iI2Y5Yzg1NyIvPgo8cGF0aCBmaWxsPSIjZmZmN2U3IiBzdHJva2U9Im5vbmUiIGQ9Ik0wIDI2NWg1NjB2MzBIMHoiLz4KPHBhdGggZD0iTTEwIDI2NEg1NTBNMjkgMjczaDg5bTMyNyAxaDc1bS0xMjkgOWgtMzdNODggMjgzaDM3Ii8+CjxwYXRoIGQ9Ik03OSAyMzJ2LTIyaDIydjE2TTc3IDIxMGwxNCAtMTAgMTQgMTBaTTEwMiAyMjV2LTEybDEwIC01IDExIDZ2MTEiIGZpbGw9IiNmZmY1ZDkiLz4KPHBhdGggZD0iTTU4IDIzOXEtOSAtNjAgMCAtNjRxMTIgNDkgMCA2NE02OCAyMzZxLTYgLTM3IDEgLTQzcTkgMjkgLTEgNDNNMTI3IDIyNHEtNiAtNDQgNSAtNTJxNiA0NyAtNSA1MiIgZmlsbD0iIzc4ODQ0YyIvPgo8cGF0aCBkPSJNNDggMjU4bDYzIC0yNm0tMjcgMjMgNDEgLTIybS0xNiAyMiAzMSAtMjBtLTQgMjAgMjEgLTE4bTI5NSAtOCA0MiAyNW0tMTYgLTI0IDQyIDI1bS04NCAtMTkgMzUgMjFtLTUxIC0xNyAyNCAxNyIgLz4KPC9nPgo8dXNlIGhyZWY9IiN2aW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzcgMjYyKSBzY2FsZSguOTEpIi8+PHVzZSBocmVmPSIjdmluZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDI0IDI2Mikgc2NhbGUoLS44OCAuODUpIi8+CjxlbGxpcHNlIGN4PSIyNzkiIGN5PSIyNzAiIHJ4PSIxMTEiIHJ5PSI3IiBmaWxsPSIjMzYxODI3IiBzdHJva2U9Im5vbmUiIG9wYWNpdHk9Ii4xOCIvPgo8ZyBzdHJva2Utd2lkdGg9IjkiPgo8cGF0aCBkPSJNMjU3IDIwN1EyMzQgMjUxIDE5MSAyMjlNMjkyIDIxMVEzMjYgMjExIDM0NCAyNDUiLz4KPHBhdGggZD0iTTIzNCAxMjdRMTgzIDEyMCAxNjMgMTYxTTMyNCAxNDVRMzUyIDE4NiAzOTQgMTM1Ii8+CjwvZz4KPGcgZmlsbD0iI2ZmZmFmMCI+CjxwYXRoIGQ9Ik0xODIgMjE5cS0yMiAtMTUgLTI5IC0ycS0xMCAxOSAyMSAzNmwyNyAtMjJsLTE1IC0xMloiIGZpbGw9IiNjOTM2NDYiLz4KPHBhdGggZD0iTTE4MSAyMTRsMTcgMWwxMiAxOHEtMyA4IC0xMiA2bC0xNyAtMTRxLTUgLTcgMCAtMTFaIi8+CjxwYXRoIGQ9Ik0xNzIgMjUzbDIyIC0yMmw2IDZsLTIyIDIzcS02IDQgLTE0IC0zbC0yMCAtMjRxLTIgLTcgNiAtMTBxMyAxNSAyMiAzMFoiLz4KPHBhdGggZD0iTTE1OSAyMzdsNyAtN20tMiAxMyA4IC04TTMzMyAyNDBsMjAgLTExcTkgMiA2IDEwbC0xOSAxNHEtMTAgLTEgLTcgLTEzWiIvPgo8cGF0aCBkPSJNMzM4IDI1MmwyMCAtMTVxMTQgLTI1IDMwIC0xNHE5IDYgMyAxN2wtNDQgMjNaIiBmaWxsPSIjY2YzODQ2Ii8+CjxwYXRoIGQ9Ik0zNDIgMjU5bDQ4IC0yNnE4IC00IDggNWwtNDggMjdxLTYgMSAtOCAtNlptMTYgLTI0IDYgN20xIC0xNCA2IDgiLz4KPHBhdGggZD0iTTE1MyAxNTVxMyAtNiAxOCAwcTExIDcgNCAxM2wtMjIgLTRxLTYgLTQgMCAtOVoiLz4KPHBhdGggZD0iTTE1NCAxNjRxLTE1IDAgLTE2IDEwcS00IDYgMyAxMHEyIDcgMTAgNnE3IDYgMTMgMnE5IDEgMTAgLTlxOSAtMyA2IC0xMWwtOSAtNloiLz4KPHBhdGggZD0iTTE0MSAxODRsMyAtNm03IDEyIDIgLThtMTEgMTAgMSAtN205IC0ycS0xNiAtMiAtOCAtMTAiLz4KPC9nPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgxNCAyODQgMTQ0KSI+CjxwYXRoIGQ9Ik0yMzggMjA1di04N3EwIC0yMiAyMyAtMzVxMTIgLTYgMTEgLTE5VjI0aDMydjQwcTAgMTMgMTMgMjBxMjMgMTMgMjMgMzZ2ODVxMSAxNCAtMTUgMTRoLTczcS0xNCAwIC0xNCAtMTQiIGZpbGw9IiM0MzIwMzMiIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMjcxIDU2VjIxaDM0djM1cS0xNyA1IC0zNCAwWiIgZmlsbD0iI2Q3NDA0YyIvPgo8cmVjdCB4PSIyNjgiIHk9IjE3IiB3aWR0aD0iNDAiIGhlaWdodD0iMTQiIHJ4PSI1IiBmaWxsPSIjZWU1MzU2Ii8+CjxwYXRoIGQ9Ik0yODAgMzZ2MTNNMjgwIDcwcTAgMTUgLTE4IDIzbC03IDdtLTcgMTF2N20wIDc2djEwIiBzdHJva2U9IiNmZmYwZDciIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMjM4IDEyN3E1MCA3IDEwMiAwdjYycS01NiAxMCAtMTAyIDBaIiBmaWxsPSIjZmZlZmE4Ii8+CjxnIGZpbGw9IiMzNjE4MjciIHN0cm9rZT0ibm9uZSI+CjxlbGxpcHNlIGN4PSIyODMiIGN5PSIxNDgiIHJ4PSI0LjgiIHJ5PSIxMCIvPjxlbGxpcHNlIGN4PSIzMDgiIGN5PSIxNDciIHJ4PSI0LjgiIHJ5PSIxMCIvPgo8cGF0aCBkPSJNMjc3IDE2MnEyMCA2IDM2IC0zcS0zIDIzIC0xOSAyMnEtMTEgLTEgLTE3IC0xOSIvPgo8L2c+CjxwYXRoIGQ9Ik0yODYgMTc0cTEzIC05IDIwIC0xcS0xMCAxMiAtMjAgMSIgc3Ryb2tlPSJub25lIiBmaWxsPSIjZjU2OTY3Ii8+CjxwYXRoIGQ9Ik0yNzQgMTY1bDUgLTZtMzIgLTIgNSA0IiBzdHJva2Utd2lkdGg9IjIuNyIvPgo8ZyBmaWxsPSIjZWU2OTVkIiBzdHJva2U9Im5vbmUiPjxlbGxpcHNlIGN4PSIyNjYiIGN5PSIxNjAiIHJ4PSI3IiByeT0iNCIvPjxlbGxpcHNlIGN4PSIzMjQiIGN5PSIxNTYiIHJ4PSI3IiByeT0iNCIvPjwvZz4KPC9nPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgxMyA0MTAgMTIyKSI+CjxwYXRoIGQ9Ik00MDkgMTA5djQ2bS0yMSA2cTIzIC0xMiA0MSAwWiIgZmlsbD0iI2ZmZjllZiIvPgo8cGF0aCBkPSJNMzg1IDU1cS0yMCA1NyAyNCA1N3E0MiAtMSAyMyAtNTdaIiBmaWxsPSIjZmZmOWVmIi8+CjxwYXRoIGQ9Ik0zODMgNzdxMTUgNCA1MCAtMTBxMTAgNDIgLTIzIDQ0cS0zMCAtMSAtMjcgLTM0IiBmaWxsPSIjYjgyNDQyIi8+CjxwYXRoIGQ9Ik0zOTEgNzZxLTIgMTMgMiAxOCIgc3Ryb2tlPSIjZmZmOWVmIiBzdHJva2Utd2lkdGg9IjQiLz4KPHBhdGggZD0iTTM4MiAxMzJxLTUgLTE4IDggLTE3cTYgLTEzIDEzIC00bDUgOXExNSAtMyAxMiA4cTYgNSAxIDEycTEgOSAtMTAgOXEtOSA2IC0yMCAtM1oiIGZpbGw9IiNmZmZjZjIiLz4KPHBhdGggZD0iTTQwOCAxMjBxLTE3IDQgLTggMTJsMjAgLTRtLTIwIDRxLTYgNyAyIDlsMTkgLTFtLTE5IDFxLTMgNyA5IDgiLz4KPHJlY3QgeD0iMzczIiB5PSIxMzIiIHdpZHRoPSIyMyIgaGVpZ2h0PSIxMiIgcng9IjYiIHRyYW5zZm9ybT0icm90YXRlKDU1IDM4NCAxMzgpIiBmaWxsPSIjZmZmYWYwIi8+CjwvZz4KPHVzZSBocmVmPSIjc3RhciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTY1IDU4KSBzY2FsZSgxLjI1KSIvPjx1c2UgaHJlZj0iI3N0YXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4MiAxMTcpIHNjYWxlKDEuMSkiLz48dXNlIGhyZWY9IiNzdGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDMgMTM2KSBzY2FsZSguNjUpIi8+CjxnIHN0cm9rZT0iI2MzMmU0OSIgc3Ryb2tlLXdpZHRoPSI0Ij48cGF0aCBkPSJNMzczIDU3bC0xNCAtMTFtMjcgLTQgLTQgLTE3bTIwIDkgNiAtMTBtNTMgNDggMTUgLTNtLTE3IC0xMiAxMSAtOU0xMTMgOTloNjRtLTMwIDEzaDI4bS0zNSA5M2gtMjVtMzMgLThoLTEwIi8+PC9nPgo8cGF0aCBkPSJNMjExIDUxcTEwIC0zIDEzIDVxMSAtOCAxMCAtOG0tNDcgMjhxNyAtMyAxMiA0cTAgLTcgNiAtOG0yNzIgODBxNyAtNCAxMiAzcTEgLTcgMTAgLTciIHN0cm9rZS13aWR0aD0iMi42Ii8+Cjwvc3ZnPgo=" alt="">
+<div class="tools"><label class="search"><i data-icon="search"></i><input aria-label="Search the guide" id="search" placeholder="Search year, region, grape, or wine…" type="text" enterkeyhint="search" autocomplete="off"><button hidden aria-label="Clear search" id="clear"><i data-icon="close"></i></button></label>
+<button class="primary" id="filters"><i data-icon="sliders"></i><span>Filters</span><b hidden id="filterCount"></b></button></div>
+</div></div>
+<div class="wrap">
+<div id="active"></div>
+<div class="bar"><div id="tabs" aria-label="Browse vintages">
+<button data-mode="hunt"><i data-icon="star"></i>Top picks</button>
+<button data-mode="all"><i data-icon="grid"></i>All vintages</button>
+<button data-mode="skip"><i data-icon="warning"></i>Skip list</button>
+</div>
+<label class="sort"><i data-icon="sort"></i><select aria-label="Sort by" id="sort"><option value="featured">Scout’s order</option><option value="score">Highest rated</option><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="region">Region A–Z</option><option value="country">Country A–Z</option><option value="price">Lowest price</option></select><i data-icon="down"></i></label></div>
+<div class="summary"><h2 id="title"></h2><span role="status" id="results"></span></div>
+<div id="cards"></div>
+<div id="more"></div>
+</div>
+</main>
+<footer class="wrap"><span>Vintage scores from <a href="https://www.wineenthusiast.com/wine-vintage-chart/" target="_blank" rel="noopener">Wine Enthusiast</a> · 2026 edition</span><button id="method">How it works <i data-icon="help"></i></button></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><div id="content"></div><button id="close" aria-label="Close dialog"><i data-icon="close"></i></button></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+// Selected Wine Enthusiast 2026 chart ratings, newest first (2024 through 2019).
+// Grapes are shopping cues. The scope field identifies the actual rating category.
+const regions = [
+{"id":"170","country":"Spain","region":"Rioja","grapes":"Tempranillo","aliases":"Rioja Alta Alavesa Garnacha Crianza reserva","tip":"Red cherry, cedar and spice. Look for Crianza for a little oak at a friendly price. Reserva usually gives you more savory depth.","scope":"reds","white":false,"scores":[91,null,93,93,92,94]},
+{"id":"118","country":"France","region":"Southern Rhône","grapes":"Grenache, Syrah, Mourvèdre","aliases":"Cotes du Rhone Villages GSM Chateauneuf du Pape Gigondas Vacqueyras Cairanne Vinsobres","tip":"Look for Côtes du Rhône Villages or Cairanne. For a Grenache-led blend, check the back label. Expect ripe berries and wild herbs.","scope":"reds","white":false,"scores":[94,95,96,93,93,94]},
+{"id":"185","country":"United States","region":"Sonoma","grapes":"Pinot Noir","aliases":"California CA Sonoma Coast county USA","tip":"Look for Sonoma Coast on the label. Expect bright cherry with a savory edge. A slight chill brings out the fruit.","scope":"Pinot Noir","white":false,"scores":[93,95,91,93,90,91]},
+{"id":"184","country":"United States","region":"Sonoma","grapes":"Cabernet Sauvignon","aliases":"California CA Sonoma County Alexander Valley USA","tip":"For ripe cassis and a touch of cedar, try a Sonoma County bottling. Alexander Valley is another good label to look for.","scope":"Cabernet Sauvignon","white":false,"scores":[94,93,91,93,89,91]},
+{"id":"171","country":"Spain","region":"Ribera del Duero","grapes":"Tempranillo","aliases":"tinto fino tinta del pais roble crianza Castilla Leon","tip":"For a bolder step from Rioja, try Roble. Look for Tinto Fino on the label, a local name for Tempranillo.","scope":"reds","white":false,"scores":[93,92,93,93,91,92]},
+{"id":"104","country":"France","region":"Médoc","grapes":"Cabernet Sauvignon, Merlot","aliases":"Bordeaux Haut Medoc left bank pauillac margaux st estephe","tip":"Look for Haut-Médoc or Médoc. These blends often have more structure and a drier finish than California Cab. Try with steak.","scope":"reds","white":false,"scores":[94,95,95,93,97,100]},
+{"id":"197","country":"United States","region":"Paso Robles","grapes":"Cabernet Sauvignon, Grenache, Syrah","aliases":"California CA USA GSM central coast","tip":"For a rich, generous red, look for Paso Robles Cabernet. For a spicier pour, try a GSM blend from the same area.","scope":"reds","white":false,"scores":[92,92,91,92,91,92]},
+{"id":"103","country":"France","region":"Saint-Émilion & Pomerol","grapes":"Merlot, Cabernet Franc","aliases":"Bordeaux right bank st emilion","tip":"Try Saint-Émilion for a plummy, round Bordeaux. Pomerol is typically a splurge. Check the appellation carefully.","scope":"reds","white":false,"scores":[94,94,95,95,95,95]},
+{"id":"200","country":"United States","region":"Willamette Valley","grapes":"Pinot Noir","aliases":"Oregon OR USA Dundee Hills","tip":"If you like Sonoma Pinot, try an Oregon valley blend for tart cherry and a more earthy finish.","scope":"Pinot Noir","white":false,"scores":[95,94,93,93,85,91]},
+{"id":"204","country":"United States","region":"Columbia Valley","grapes":"Cabernet Sauvignon, Merlot","aliases":"Washington WA USA Horse Heaven Hills","tip":"Washington is a good detour from California. Look for Merlot for dark plum or Cabernet for more grip.","scope":"Cabernet & Merlot","white":false,"scores":[94,92,93,92,91,92]},
+{"id":"180","country":"United States","region":"Napa Valley","grapes":"Cabernet Sauvignon","aliases":"California CA Napa county USA","tip":"Check for Napa Valley on the label. At a premium price, look for a review of the exact bottle before buying.","scope":"Cabernet Sauvignon","white":false,"scores":[94,93,91,94,88,94]},
+{"id":"115","country":"France","region":"Beaujolais","grapes":"Gamay","aliases":"Burgundy villages fleurie morgon brouilly","tip":"Try Beaujolais-Villages lightly chilled. For a little more depth and grip, look for Morgon.","scope":"region","white":false,"scores":[93,94,93,92,95,96]},
+{"id":"142","country":"Italy","region":"Chianti Classico","grapes":"Sangiovese","aliases":"Tuscany Toscana DOCG","tip":"Look for the black rooster seal and the word Classico. Tart cherry and lively acidity make this a natural with tomato sauce.","scope":"region","white":false,"scores":[93,91,93,92,91,95]},
+{"id":"81","country":"Argentina","region":"Mendoza","grapes":"Malbec","aliases":"Uco Valley Lujan de Cuyo","tip":"Try a Malbec from the Uco Valley for the dark fruit of Cabernet with a softer finish.","scope":"reds","white":false,"scores":[92,90,91,92,88,93]},
+{"id":"160","country":"New Zealand","region":"Marlborough","grapes":"Sauvignon Blanc","aliases":"NZ South Island","tip":"Go here for lime, grapefruit and fresh herbs. Check the vintage on the back before buying older bottles.","scope":"Sauvignon Blanc","white":true,"scores":[97,95,93,93,95,94]},
+{"id":"172","country":"Spain","region":"Galicia","grapes":"Albariño","aliases":"Rias Baixas Albarino Godello","tip":"Look for Rías Baixas on the label for a crisp, coastal white with peach and citrus. Try with fish tacos.","scope":"whites","white":true,"scores":[93,91,92,90,89,90]},
+{"id":"169","country":"Spain","region":"Catalonia","grapes":"Grenache, Carignan","aliases":"Garnatxa Garnacha Montsant Priorat Catalunya","tip":"Look for Montsant for ripe red fruit and herbs. Garnatxa is the Catalan name for Grenache.","scope":"reds","white":false,"scores":[93,null,93,92,90,92]},
+{"id":"116","country":"France","region":"Northern Rhône","grapes":"Syrah","aliases":"Crozes Hermitage St Joseph Saint Joseph Cote Rotie","tip":"Try Crozes-Hermitage if you enjoy pepper and dark fruit. Expect a leaner style than many Australian Shiraz bottlings.","scope":"reds","white":false,"scores":[95,96,96,93,94,96]},
+{"id":"108","country":"France","region":"Côte de Nuits","grapes":"Pinot Noir","aliases":"Burgundy Bourgogne Gevrey Chambertin","tip":"If the famous villages cost too much, look for Côte de Nuits-Villages. Expect red fruit with a savory finish.","scope":"reds","white":false,"scores":[95,96,96,94,96,96]},
+{"id":"110","country":"France","region":"Côte Chalonnaise","grapes":"Pinot Noir","aliases":"Burgundy Bourgogne Givry Mercurey","tip":"For red Burgundy, try Givry or Mercurey. These are good places to look for Pinot with a little more structure.","scope":"reds","white":false,"scores":[95,96,95,94,95,94]},
+{"id":"122","country":"France","region":"Loire Valley","grapes":"Cabernet Franc","aliases":"Chinon Saumur Champigny Bourgueil","tip":"Try Chinon if you like the herbal side of Cabernet. Serve a touch cool with roast chicken.","scope":"reds","white":false,"scores":[93,94,93,93,95,96]},
+{"id":"120","country":"France","region":"Loire Valley","grapes":"Sauvignon Blanc, Chenin Blanc","aliases":"Touraine Sancerre Vouvray sec Pouilly Fume","tip":"Try Touraine Sauvignon for citrus freshness. For a rounder dry Chenin Blanc, look for Vouvray Sec.","scope":"dry whites","white":true,"scores":[92,94,92,93,94,95]},
+{"id":"193","country":"United States","region":"Central Coast","grapes":"Pinot Noir","aliases":"California CA USA Monterey Santa Lucia Highlands","tip":"Look for Monterey County for red berries and a softer finish. Check for a specific coastal origin on the bottle.","scope":"Pinot Noir","white":false,"scores":[91,92,91,93,93,93]},
+{"id":"186","country":"United States","region":"Sonoma","grapes":"Zinfandel","aliases":"California CA USA Dry Creek Valley","tip":"Try Dry Creek Valley for blackberry and pepper. Check the alcohol level if you prefer lighter reds.","scope":"Zinfandel","white":false,"scores":[94,93,90,93,90,91]},
+{"id":"183","country":"United States","region":"Russian River Valley","grapes":"Pinot Noir","aliases":"California CA USA Sonoma","tip":"Seek out this part of Sonoma for cherry, spice and a plush texture. Compare against a Sonoma Coast Pinot.","scope":"Pinot Noir","white":false,"scores":[93,95,91,93,93,94]},
+{"id":"191","country":"United States","region":"Santa Barbara","grapes":"Pinot Noir","aliases":"California CA USA Santa Maria Valley Santa Rita Hills Sta Rita Hills","tip":"Look for Sta. Rita Hills or Santa Maria Valley on the label for a fresh, fragrant coastal Pinot.","scope":"Pinot Noir","white":false,"scores":[92,93,91,93,93,94]},
+{"id":"129","country":"Germany","region":"Mosel","grapes":"Riesling","aliases":"trocken kabinett","tip":"Look for Trocken if you prefer a dry finish. A lightly sweet Kabinett can be great with spicy food.","scope":"whites","white":true,"scores":[91,93,92,98,97,98]},
+{"id":"85","country":"Australia","region":"Barossa & McLaren Vale","grapes":"Shiraz","aliases":"Syrah South Australia","tip":"If you like a bigger California red, look for a Barossa Shiraz with ripe blackberry fruit and spice.","scope":"Shiraz","white":false,"scores":[93,93,94,96,92,93]},
+{"id":"100","country":"Chile","region":"Colchagua","grapes":"Carménère, Cabernet Sauvignon","aliases":"Chile Colchagua Valley","tip":"Try Carménère for plum and a green pepper note, or a Chilean Cabernet for a familiar starting point.","scope":"reds","white":false,"scores":[92,89,89,90,85,88]},
+{"id":"161","country":"New Zealand","region":"Central Otago","grapes":"Pinot Noir","aliases":"NZ South Island","tip":"Try this South Island Pinot if you like ripe cherry and a bright finish. Look for the region on the front label.","scope":"Pinot Noir","white":false,"scores":[97,94,95,95,96,93]},
+{"id":"135","country":"Italy","region":"Barolo","grapes":"Nebbiolo","aliases":"Piedmont Piemonte DOCG","tip":"Barolo tends to be tannic and expensive. Check a bottle review for drinking advice, especially for younger vintages.","scope":"region","white":false,"scores":[92,91,93,98,93,98]}
+];
+
+;
+// In editorial order. A store price is a snapshot, not a live inventory feed.
+const bottles = [
+{"id":"170-2021","name":"Torres Altos Ibéricos Crianza","store":"Woods Wholesale Wine","price":20.99,"link":"https://www.woodswholesalewine.com/products/2021-torres-altos-ibericos-crianza-rioja-doca-spain-750-ml","search":"torres%2Balto%2Biberico%2Bcrianza%2Bdoca%2Brioja%2Bspain","note":"A good place to start if you like cherry, oak and a little pepper. Look for Crianza on the label."},
+{"id":"118-2022","name":"E. Guigal Côtes du Rhône","store":"Woods Wholesale Wine","price":16.48,"link":"https://www.woodswholesalewine.com/products/2022-e-guigal-cotes-du-rhone-france-750ml","search":"e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance","note":"A Syrah and Grenache blend with dark fruit and pepper. A good step from Rioja if you want a little more weight."},
+{"id":"185-2023","name":"La Crema Sonoma Coast","store":"Meijer","price":21.99,"link":"https://www.meijer.com/shopping/product/la-crema-sonoma-coast-pinot-noir-wine-750-ml/4933100230","search":"la%2Bcrema%2Bpinot%2Bnoir%2Bsonoma%2Bcoast%2Bcounty%2Bnorth%2Bcalifornia%2Busa","note":"Look for Sonoma Coast, not just the producer name. Try this Pinot with roast chicken or salmon.","review":"https://www.wineenthusiast.com/buying-guide/la-crema-2023-pinot-noir-sonoma-coast/","points":90,"critic":"Wine Enthusiast"},
+{"id":"171-2022","name":"CVNE Bela Roble","store":"Woods Wholesale Wine","price":15.98,"link":"https://www.woodswholesalewine.com/products/2022-cvne-bela-roble-ribera-del-duero-spain-750ml","search":"bella%2Bribera%2Bduero%2Bcastilla%2By%2Bleon%2Bspain","note":"Tempranillo with a shorter stay in oak. Try it alongside a Rioja Crianza to see which you prefer.","review":"https://www.woodswholesalewine.com/products/2022-cvne-bela-roble-ribera-del-duero-spain-750ml","points":92,"critic":"James Suckling via Woods"},
+{"id":"184-2023","name":"Prati by Louis M. Martini","store":"Meijer","price":16.99,"link":"https://www.meijer.com/shopping/product/louis-m-martini-sonoma-county-cabernet-sauvignon-red-wine-750ml/8500001163","search":"louis%2Bm%2Bmartini%2Bprati%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa","note":"A round Sonoma County Cab with ripe fruit. Check the county, since this producer also makes pricier Napa wines."},
+{"id":"160-2024","name":"Kono Sauvignon Blanc","store":"Meijer","price":14.99,"link":"https://www.meijer.com/shopping/product/kono-sauvignon-blanc-750-ml/87175200101","search":"koon%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand","note":"The white to grab for a citrusy change of pace. Compare the bottle score with the other labels from this same vintage.","review":"https://www.wineenthusiast.com/buying-guide/kono-2024-sauvignon-blanc-marlborough/","points":90,"critic":"Wine Enthusiast"},
+{"id":"104-2022","name":"Château de Villegeorge","store":"Woods Wholesale Wine","price":21.99,"link":"https://www.woodswholesalewine.com/collections/red-wine/products/2022-chateau-de-villegeorge-haut-medoc-france-750ml","search":"villegeorge","note":"Look for Haut-Médoc. Cabernet, Merlot and a touch of Petit Verdot make this a good bridge from California Cab."},
+{"id":"200-2023","name":"Maison L’Envoyé Pinot Noir","store":"Woods Wholesale Wine","price":15.99,"link":"https://www.woodswholesalewine.com/products/2023-maison-lenvoye-pinot-noir-willamette-valley-usa-750ml","search":"maison%2Bl%2Benvoye%2Bpinot%2Bnoir%2Bwillamette%2Bvalley%2Boregon%2Busa","note":"An Oregon alternative to Sonoma with tart red fruit and a firmer finish. Try it with mushrooms.","review":"https://www.woodswholesalewine.com/products/2023-maison-lenvoye-pinot-noir-willamette-valley-usa-750ml","points":93,"critic":"James Suckling via Woods"},
+{"id":"170-2022","name":"El Coto Crianza","store":"Woods Wholesale Wine","price":14.99,"link":"https://www.woodswholesalewine.com/collections/old-world/products/2022-el-coto-crianza-rioja-doca-spain-750ml","search":"el%2Bcoto%2Bcrianza%2Bdoca%2Brioja%2Balavesa%2Bspain","note":"A simple label to remember. Look for the stag and check that the bottle says Crianza."},
+{"id":"115-2023","name":"Louis Jadot Beaujolais-Villages","store":"Meijer","price":13.99,"link":"https://www.meijer.com/shopping/product/louis-jadot-beaujolais-villages-wine-750-ml/8469240054","search":"louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance","note":"A lighter red to try if you usually reach for Pinot. Look for Villages rather than Nouveau.","review":"https://www.wineenthusiast.com/buying-guide/louis-jadot-2023-beaujolais-villages/","points":90,"critic":"Wine Enthusiast"},
+{"id":"197-2021","name":"True Myth Cabernet Sauvignon","store":"Woods Wholesale Wine","price":17.98,"link":"https://www.woodswholesalewine.com/products/2021-true-myth-cabernet-sauvignon-paso-robles-usa-750ml","search":"true%2Bmyth%2Bcab%2Bsauv%2Bpaso%2Brobles%2Bst%2Bluis%2Bobispo%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa","note":"A riper Cabernet with vanilla and dark fruit. Check the year, since this is an older release."},
+{"id":"204-2023","name":"Barnard Griffin Merlot","store":"Woods Wholesale Wine","price":18.99,"link":"https://www.woodswholesalewine.com/collections/washington/varietal_merlot","search":"barnard%2Bgriffin%2Bmerlot%2Bcolumbia%2Bvalley%2Bwashington%2Busa","note":"A straight Merlot to compare with a Bordeaux blend. Check the vintage in the shop’s Washington list."},
+{"id":"142-2022","name":"Cafaggio Single Estate","store":"Woods Wholesale Wine","price":15.93,"link":"https://www.woodswholesalewine.com/products/2022-cafaggio-single-estate-chianti-classico-tuscany-italy-750ml","search":"cafaggio%2Bdocg%2Bchianti%2Bcls%2Btuscany%2Bitaly","note":"Bright Sangiovese with a bit of grip. Take it home for pizza night."},
+{"id":"172-2023","name":"Licia Albariño","store":"Woods Wholesale Wine","price":18.99,"link":"https://www.woodswholesalewine.com/products/2023-jose-limeres-licia-albarino-rias-baixas-spain-750-ml","search":"licia%2Balbarino%2Brias%2Bbaixas%2Bgalicia%2Bspain","note":"Look for Rías Baixas on the label. A good Spanish white to try with shrimp."},
+{"id":"120-2023","name":"Barton & Guestier Terre d’Aubuis","store":"Woods Wholesale Wine","price":14.99,"link":"https://www.woodswholesalewine.com/products/2023-barton-guestier-touraine-sauvignon-blanc-terre-daubuis-loire-france-750ml","search":"barton%2Bguestier%2Bterre%2Bd%2Baubuis%2Btouraine%2Bsauvignon%2Bblanc%2Bloire%2Bfrance","note":"Look for Touraine Sauvignon Blanc. A fresh Loire white without the Sancerre price."},
+{"id":"170-2020","name":"Campo Viejo Reserva","store":"Total Wine · Grand Rapids","price":13.49,"link":"https://www.totalwine.com/wine/red-wine/tempranillo/campo-viejo-rioja-reserva/p/5856750?igrules=true&s=2601","search":"campo%2Bviejo%2Brsrv%2Bdoca%2Brioja%2Bspain","note":"An affordable Grand Rapids lead. The bottle trails the regional score, so I’d take El Coto 2022 at a similar price.","review":"https://www.wineenthusiast.com/buying-guide/campo-viejo-2020-reserva-tempranillo-mazuelo-graciano-rioja/","points":87,"critic":"Wine Enthusiast"},
+{"id":"81-2023","name":"Alamos Malbec","store":"Fresh Thyme · Grand Rapids","price":11.99,"link":"https://ww2.freshthyme.com/sm/pickup/rsid/606/product/alamos-malbec-id-00085000018194","search":"catena%2Balamos%2Bmalbec%2Bmendoza%2Bargentina","note":"A Grand Rapids listing just under budget. Check the label for Mendoza and the year."},
+{"id":"129-2023","name":"Clean Slate Riesling","store":"Woods Wholesale Wine","price":9.94,"link":"https://www.woodswholesalewine.com/products/2023-clean-slate-riesling-mosel-germany-750ml","search":"clean%2Bslate%2Briesling%2Bmosel%2Bgermany","note":"A budget detour for a spicy dinner if you like a little sweetness."}
+];
+const skips = [
+{"id":"170-2019","name":"La Eralta Señorío de la Eralta Joven","points":84,"link":"https://www.wineenthusiast.com/buying-guide/bodegas-la-eralta-2019-senorio-de-la-eralta-joven-rioja/"},
+{"id":"170-2020","name":"Castillo Labastida Q de Quintano","points":84,"link":"https://www.wineenthusiast.com/buying-guide/castillo-labastida-2020-q-de-quintano-rioja/"},
+{"id":"170-2020","name":"Viña Bujanda Tempranillo","points":84,"link":"https://www.wineenthusiast.com/buying-guide/vina-bujanda-2020-rioja/"},
+{"id":"197-2020","name":"Honest Thief Cabernet Sauvignon","points":84,"link":"https://www.wineenthusiast.com/buying-guide/honest-thief-2020-cabernet-sauvignon-paso-robles/"},
+{"id":"193-2022","name":"Member’s Mark Monterey County Pinot Noir","points":84,"link":"https://www.wineenthusiast.com/buying-guide/members-mark-2022-pinot-noir-monterey-county/"},
+{"id":"193-2022","name":"Precision Wine Embroidery Pinot Noir","points":84,"link":"https://www.wineenthusiast.com/buying-guide/precision-wine-2022-embroidery-pinot-noir-monterey-county/"},
+{"id":"160-2024","name":"Woolpack Sauvignon Blanc","points":84,"link":"https://www.wineenthusiast.com/buying-guide/woolpack-2024-sauvignon-blanc-marlborough/"},
+{"id":"160-2024","name":"Toi Toi Sauvignon Blanc","points":84,"link":"https://www.wineenthusiast.com/buying-guide/toi-toi-2024-sauvignon-blanc-marlborough/"},
+{"id":"160-2024","name":"Taonga Sauvignon Blanc","points":84,"link":"https://www.wineenthusiast.com/buying-guide/taonga-2024-sauvignon-blanc-marlborough/"},
+{"id":"160-2023","name":"Mussel Bay Sauvignon Blanc","points":84,"link":"https://www.wineenthusiast.com/buying-guide/mussel-bay-2023-sauvignon-blanc-marlborough/"},
+{"id":"81-2022","name":"Bodini Malbec","points":84,"link":"https://www.wineenthusiast.com/buying-guide/bodini-2022-malbec-mendoza/"},
+{"id":"81-2022","name":"Kirkland Signature Malbec","points":84,"link":"https://www.wineenthusiast.com/buying-guide/kirkland-signature-2022-malbec-mendoza/"}
+];
+
+;
+// Tiny landscape prints. Each appellation gets a consistent palette and skyline.
+const palettes = [
+ ['#ffdfbb','#ff9864','#e68255','#bd4840','#833448','#ffcb7c'],
+ ['#eddffa','#ffbc66','#baa2d6','#8264a0','#472c60','#ecc0d4'],
+ ['#cdece7','#ffbc53','#87b8a0','#428575','#215951','#ebdc83'],
+ ['#f7dbdb','#fff1af','#d68183','#b54b60','#6b2848','#ffc8a4'],
+ ['#f8e9b2','#f99c53','#b4b774','#748449','#394f36','#ffdd8e'],
+ ['#d5eafa','#ffbd7b','#8cb0c8','#4d7e9b','#263f63','#acd1cf']
+]
+function landscape(r){
+ const n=({'170':0,'118':1,'185':2,'171':3,'184':4,'160':5})[r.id]??Number(r.id)%6
+ const [sky,sun,middle,near,ink,light]=palettes[n]
+ const draw=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('')
+ const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${ink}"><path d="M-1 0v-7Q-10 -9 0 -42Q9 -8 1 -7V0Z"/></g>`
+ const villa=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+  <path fill="#fff6d5" d="M0 0v-20l10 -8 10 8h30v20zM32 -20v-18h11v18"/>
+  <path fill="${near}" d="M19 0v-20h31v20M38 -37h5v11h-5"/>
+  <path fill="${ink}" d="M-3 -19l13 -10h35l9 10H20l-10 -7zM30 -37l7 -11 8 11zM7 0v-10a3 3 0 0 1 6 0V0M36 -30v-4h3v4zM24 -10v-5h4v5M34 -10v-5h4v5M44 -10v-5h4v5"/>
+ </g>`
+ const town=[villa(215,68,.85)+villa(193,69,.52)+tree(268,68,1)+tree(276,67,.7)+tree(182,74,.65),
+ tree(201,73,1.35)+tree(212,71,.95)+villa(221,69,.7)+tree(273,70,1.45)+tree(285,72,1.12),
+ `<path stroke="${ink}" stroke-width="3" d="M206 77v-18m39 17V47m39 31V64"/><path fill="${ink}" d="M193 63q-4 -14 7 -13q6 -16 18 0q13 0 6 12q-15 6 -31 1M224 52q-7 -12 6 -14q2 -10 12 -8q14 -8 20 8q9 1 6 12q-21 10 -44 2M274 65q-3 -6 4 -11q8 -8 16 5q4 11 -20 6"/>`,
+ villa(188,69,.7)+tree(238,66,.95)+villa(243,70,.45)+tree(286,76,.92),
+ tree(211,72,.84)+villa(224,71,1.1)+tree(292,75,1.3),
+ `<path d="M149 78l66 -39 13 4 24 -24 45 41 31 -13 44 26v13Z" fill="${near}"/><path fill="#fff9e1" d="M228 43l24 -24 20 18 -17 -8 -3 6 -6 -3z"/>`
+ ][n]
+ return `<svg class="print" viewBox="0 0 360 108" preserveAspectRatio="none" aria-hidden="true">
+ <path fill="${sky}" d="M0 0h360v108H0z"/>
+ <circle cx="${[165,247,181,264,186,210][n]}" cy="${[44,31,45,42,46,44][n]}" r="23" fill="${sun}"/>
+ <path fill="#fff9e9" opacity=".86" d="M315 29q-6 -8 -18 -6q-13 -18 -28 -2q-12 -4 -19 8zM112 59q10 -6 21 -6q8 -10 22 -3q13 -1 16 8z" transform="translate(${n%2?-33:0} -3)"/>
+ <path fill="${middle}" d="M0 86Q61 75 106 85L172 ${n%2?45:58}l35 6 36 -12 26 4L335 36l26 12v64H0Z"/>
+ <path fill="${near}" d="M0 83Q78 102 170 74T360 68V111H0Z"/>
+ ${town}
+ <path fill="${light}" d="M0 84Q91 111 180 82Q267 54 360 83V110H0Z"/>
+ <path fill="${near}" d="M0 77Q78 79 158 97Q206 80 360 68V110H0Z"/>
+ <g stroke="${light}" fill="none" stroke-width="2">${draw(13,i=>`<path d="M${166+i*17} 110Q${190+i*13} 92 ${257+i*8} ${79-i*.8}"/>`)}</g>
+ <path fill="${ink}" d="M0 82Q120 72 226 109H0ZM227 109q88 -30 134 -26V110Z"/>
+ <g stroke="${middle}" fill="none" stroke-width="2">${draw(12,i=>`<path d="M${i*17-17} 109Q${i*15} 97 ${53+i*9} ${83+i*.68}"/>`)}</g>
+ <g stroke="${ink}" stroke-width="1.45" fill="none" stroke-linecap="round"><path d="M137 23q5 -1 8 4q2 -5 8 -6m2 -6q4 0 6 3q2 -5 6 -5m8 13q4 0 5 3q2 -4 6 -4"/></g></svg>`
+}
+
+;
+'use strict';
+const $ = id=>document.getElementById(id)
+const paths={
+ compass:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M16 8l-2.4 5.6L8 16l2.4-5.6Z',
+ bookmark:'M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z',
+ close:'M6 6l12 12M6 18 18 6',
+ search:'M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M16 16l6 6',
+ help:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17v.2',
+ pin:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+ down:'M6 9l6 6 6-6',arrow:'M4 12H20M14 6l6 6-6 6',out:'M6 18 18 6M7 6h11v11',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ star:'M12 2l3 6.6 7 1-5.2 5 1.4 7L12 18l-6.2 3.6 1.4-7L2 9.6l7-1Z',
+ warning:'M10 4Q12 1 14 4l8 14q1 3-2 3H4q-3 0-2-3ZM12 9v5m0 3v.1',
+ sort:'M6 20V4L2 8m4-4 4 4M18 4v16l-4-4m4 4 4-4',
+ sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0m7 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0'
+}
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
+$('filters').setAttribute('aria-label','Filters')
+const flags={'United States':'🇺🇸',France:'🇫🇷',Spain:'🇪🇸',Italy:'🇮🇹',Argentina:'🇦🇷','New Zealand':'🇳🇿',Chile:'🇨🇱',Australia:'🇦🇺',Germany:'🇩🇪'}
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const ws='https://www.wine-searcher.com/'
+const chart='https://www.wineenthusiast.com/wine-vintage-chart/'
+const consejo='https://riojawine.com/en-gb/news/rioja-rates-its-2023-vintage-as-very-good/'
+const storeGuide='https://www.totalwine.com/store-info/michigan-grand-rapids/2601'
+const fileKey='grape-scout-saved-v1'
+let saved=new Set()
+try{saved=new Set(JSON.parse(localStorage.getItem(fileKey)||'[]'))}catch{}
+let mode='hunt', filters={}, limit=6, timer
+const all=regions.flatMap(r=>r.scores.map((score,index)=>{
+ const year=2024-index,key=r.id+'-'+year,b=bottles.find(b=>b.id===key),warnings=skips.filter(w=>w.id===key)
+ const names=normalize([r.country,r.region,r.grapes,r.aliases,year,r.white?'white':'red',b?.name,b?.store,...warnings.map(w=>w.name)].join(' '))
+ return {...r,key,year,score,b,warnings,names,rank:b?bottles.indexOf(b):100}
+})).filter(r=>r.score||r.key==='170-2023')
+const find=key=>all.find(r=>r.key===key)
+const byRank=(a,b)=>a.rank-b.rank||b.score-a.score||b.year-a.year
+const sorts={featured:byRank,score:(a,b)=>b.score-a.score,desc:(a,b)=>b.year-a.year,asc:(a,b)=>a.year-b.year,region:(a,b)=>a.region.localeCompare(b.region),country:(a,b)=>a.country.localeCompare(b.country),price:(a,b)=>(a.b?.price??Infinity)-(b.b?.price??Infinity)}
+const unique=a=>[...new Set(a)].sort((a,b)=>a.localeCompare(b))
+const fields={
+ year:['Vintage',[2024,2023,2022,2021,2020,2019]],
+ country:['Country',unique(regions.map(r=>r.country))],
+ region:['Region',unique(regions.map(r=>r.region))],
+ grape:['Grape',unique(regions.flatMap(r=>r.grapes.split(', ')))],
+ style:['Style',['Red','White']],
+ score:['Vintage score',['95+','93+','90+','Below 90']],
+ price:['Listed price',['$12–$25','Under $15','$15–$20','$20–$25']],
+ store:['Michigan leads',['All listings','Grand Rapids','Meijer','Woods Wholesale Wine','Exact year listed']]
+}
+function results(f=filters,scope=mode){
+ const words=normalize($('search').value).split(' ')
+ return all.filter(r=>{
+  if(scope==='hunt'&&r.rank>=6||scope==='skip'&&!r.warnings.length||scope==='saved'&&!saved.has(r.key))return false
+  if(!words.every(word=>r.names.includes(word)))return false
+  if(f.year&&r.year!==+f.year||f.region&&r.region!==f.region||f.country&&r.country!==f.country||f.grape&&!r.grapes.split(', ').includes(f.grape)||f.style&&(r.white?'White':'Red')!==f.style)return false
+  if(f.score&&(!r.score||(f.score==='Below 90'?r.score>=90:r.score<parseInt(f.score))))return false
+  if(f.price||f.store){
+   if(!r.b)return false
+   const {price:p,store:s}=r.b
+   if(f.price&&!({'$12–$25':p>=12&&p<=25,'Under $15':p<15,'$15–$20':p>=15&&p<20,'$20–$25':p>=20&&p<=25}[f.price]))return false
+   if(f.store&&f.store!=='All listings'&&!s.includes(f.store==='Exact year listed'?'Woods':f.store))return false
+  }
+  return true
+ }).sort((a,b)=>sorts[$('sort').value](a,b)||byRank(a,b))
+}
+function seal(r){
+ return `<div class="seal ${r.score&&r.score<90?'low':''}" aria-label="Vintage rating ${r.score||'Very Good'}"><b>${r.score||'VG'}</b><small>Vintage</small></div>`
+}
+const locationName=r=>r.country==='United States'?(r.id==='200'?'Oregon':r.id==='204'?'Washington':'California'):r.country
+const vines=r=>`<div class="grape ${r.white?'white':''}">${r.grapes.replaceAll(', ',' · ')}</div>`
+function card(r){
+ const {b,key,year,region,warnings}=r, on=saved.has(key), skip=mode==='skip'
+ const alert=warnings.length? `<div class="caution">${warnings.length} ${warnings.length===1?'bottle':'bottles'} to skip</div>`:''
+ const label=skip?warnings.map(w=>w.name).join(', '):b?.name||(r.score<90&&r.score?'Check the exact bottle':'Compare years')
+ return `<article class="card">
+ <div class="scene" style="background:${palettes[({'170':0,'118':1,'185':2,'171':3,'184':4,'160':5})[r.id]??Number(r.id)%6][0]}">${landscape(r)}<span class="year">${year}</span></div>
+ <button class="save" data-save="${key}" aria-pressed="${on}" aria-label="${on?'Unsave':'Save'} ${year} ${region} ${r.grapes}"><i>${icon('bookmark')}</i></button>
+ <div class="bio"><div><div class="country"><span>${flags[r.country]}</span>${locationName(r)}</div>
+ <h3><button class="open" data-open="${key}" aria-label="${year} ${region}, ${r.grapes}">${region}</button></h3>${vines(r)}</div>${seal(r)}</div>
+ <div class="foot">${skip?'<strong>84 pts</strong>':b?'<strong>$'+b.price.toFixed(2)+'</strong>':''}<span>${label}</span><i>${icon('arrow')}</i></div>${alert}</article>`
+}
+function render(){
+ const list=results(),nf=Object.keys(filters).length
+ $('saved').setAttribute('aria-pressed',mode==='saved')
+ $('home').setAttribute('aria-pressed',mode!=='saved')
+ $('count').textContent=saved.size
+ $('filterCount').textContent=nf
+ $('filterCount').hidden=!nf
+ $('clear').hidden=!$('search').value
+ $('active').innerHTML=Object.entries(filters).map(([k,v])=>`<button data-unset="${k}">${v} ×</button>`).join('')+(nf?'<button data-action="reset">Clear filters</button>':'')
+ document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode))
+ $('title').textContent=({hunt:'Six picks under $25',skip:'Bottles to skip',all:'Vintage guide',saved:'Saved vintages'})[mode]
+ $('results').textContent=({hunt:'5 reds · 1 white',skip:list.reduce((sum,r)=>sum+r.warnings.length,0)+' bottle reviews',all:list.length+' vintage'+(list.length===1?'':'s'),saved:list.length+' saved here'})[mode]
+ $('cards').innerHTML=list.slice(0,limit).map(card).join('')||`<div class="empty"><h3>${mode==='saved'&&!saved.size?'Start a shopping list':'No matches here'}</h3><p>${mode==='saved'&&!saved.size?'Tap the bookmark on any vintage to keep it on this device.':mode==='skip'?'No matching warning in this small set of reviews. An unlisted bottle is still worth checking.':'Try a broader search. The guide covers selected 2019–2024 vintages. Price and store filters only show listed bottles.'}</p><button class="outline" data-mode="all">Browse all vintages</button></div>`
+ $('more').innerHTML=list.length>limit?`<button class="outline" data-action="more">Show ${Math.min(12,list.length-limit)} more</button>`:mode==='hunt'?'<button class="outline" data-action="listed">All Michigan picks <i>'+icon('arrow')+'</i></button>':''
+}
+function reset(next){
+ mode=next; filters={};$('search').value='';$('sort').value='featured';limit=next==='hunt'?6:12
+}
+function show(markup){
+ $('content').innerHTML=markup
+ if(!$('modal').open)$('modal').showModal()
+ $('modal').scrollTop=0
+ $('close').focus({preventScroll:true})
+}
+const link=(url,name)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`
+function details(key){
+ const r=find(key),{b,score,warnings}=r
+ const related=all.filter(x=>x.id===r.id)
+ const heading=`<div class="eyebrow">${flags[r.country]} ${locationName(r)} · ${r.white?'White':'Red'}</div><div class="row"><div><h2 id="dialogTitle">${r.year} ${r.region}</h2>${vines(r)}</div>${seal(r)}</div>`
+ const rating=score?`${link(chart,'Wine Enthusiast')} · ${r.region} ${r.scope} · ${score}/100`:`${link(consejo,'Rioja’s council')} rated this year Very Good. No numeric score is available in this chart.`
+ const warning=warnings.length?`<div class="warning"><strong>Skip these ${r.year} labels</strong><p>Wine Enthusiast scored each bottle well below the vintage. Match the exact label and year.</p>${warnings.map(w=>link(w.link,w.name+' · '+w.points+' pts')).join('')}</div>`:''
+ const note=score&&score<90?'I’d check a bottle review before buying this year. ':r.year<2022?'For older bottles, ask about storage and check a recent review. ':''
+ const years=`<h3>Compare years</h3><div class="years">${related.map(x=>`<button class="${x.key===key?'current':''}" data-open="${x.key}" aria-pressed="${x.key===key}">${x.year}<b>${x.score||'VG'}</b></button>`).join('')}</div>`
+ const option=related.find(x=>x.b)
+ const shop=b?`<hr><div class="eyebrow">Michigan shelf pick</div><h3>${b.name}</h3>
+ ${b.points?`<div class="note">${link(b.review,b.points+' bottle pts · '+b.critic)}</div>`:''}
+ <p>${b.note}</p><div class="links">${link(b.link,b.store+' · $'+b.price.toFixed(2))}${link(ws+'find/'+b.search+'/'+r.year,'Check '+r.year+' on Wine-Searcher')}</div>
+ <p class="note">${b.store.includes('Woods')?'The listing names this vintage.':'The store lists this label. Confirm the year on the bottle.'} Price snapshot only. Confirm stock before heading out.</p>`:
+ `<hr><p>No Michigan bottle listing in the guide for this vintage.</p>${option?`<button class="outline" data-open="${option.key}">See the ${option.year} pick</button>`:''}<div class="links">${link(ws+'find/'+normalize(r.region+' '+r.grapes.split(',')[0]+' '+r.country).replaceAll(' ','%2B')+'/'+r.year,'Search Wine-Searcher for '+r.year)}</div>`
+ show(heading+`<p class="note">${rating}</p>`+warning+`<p>${note}${r.tip}</p>`+years+shop+`<button class="primary" data-save="${key}"><i>${icon('bookmark')}</i>${saved.has(key)?'Remove from saved':'Save this vintage'}</button>`)
+}
+function filterDialog(){
+ show(`<h2 id="dialogTitle">Filters</h2><p>Search across the full vintage guide. Price and store filters narrow it to Michigan listings.</p>
+ <form id="form"><div class="fields">${Object.entries(fields).map(([k,[title,opts]])=>`<label>${title}<select name="${k}"><option value="">Any</option>${opts.map(x=>`<option ${String(x)===filters[k]?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="row"><button type="button" id="resetFields" class="outline">Reset</button><button id="apply" class="primary">Show results</button></div></form>`)
+ const read=()=>Object.fromEntries([...new FormData($('form'))].filter(([k,v])=>v))
+ function update(){
+  const n=results(read(),'all').length
+  $('apply').textContent='Show '+n+' vintage'+(n===1?'':'s')
+ }
+ $('form').onchange=update
+ $('resetFields').onclick=()=>{document.querySelectorAll('#form select').forEach(s=>s.value='');update()}
+ $('form').onsubmit=e=>{e.preventDefault();filters=read();mode='all';limit=12;$('modal').close();render()}
+ update()
+}
+function help(){
+ show(`<h2 id="dialogTitle">How to scout</h2>
+ <h3>Start with the year</h3><p>The gold number rates a region and style in a particular year. Tap a card to see the exact category and compare years. Grapes on broad regional entries are examples.</p>
+ <p>${link(chart,'Wine Enthusiast’s 2026 chart')} covers the ratings shown here. The guide selects 2019–2024 vintages. Rioja 2023 uses ${link(consejo,'the council’s Very Good rating')} (VG) and sorts after numeric scores.</p>
+ <h3>Match the bottle</h3><p>Top picks favor Spanish, French and California reds, plus a crisp white, at $12–$25. Search checks the entire guide. Use the skip list for selected bottles rated 84 or below by Wine Enthusiast. A missing review doesn’t tell you how a bottle tastes.</p>
+ <p>Prices are examples from retailer pages checked December 2026. Check the label, store and year. External links need internet access.</p>
+ <h3>Take it with you</h3><p>Saved vintages live in this browser on this device. For quick access on iPhone, open in Safari and choose Share → Add to Home Screen. Visit once online before going offline.</p>
+ <div class="links">${link(ws+'vintage-chart','Explore Wine-Searcher’s chart')}</div>`)
+}
+$('shops').onclick=()=>show(`<h2 id="dialogTitle">Grand Rapids, MI</h2><p>Start with these store listings. Ask which year is on the shelf before making a trip.</p>
+ <button class="primary" data-action="local">Grand Rapids listings</button>
+ <div class="links">${link(storeGuide,'Total Wine · 28th Street SE')}${link('https://www.crushedgrapegr.com/wine','The Crushed Grape')}${link('https://www.meijer.com/shopping/departments/beer-wine-spirits/wine','Meijer wine department')}</div>
+ <h3>More Michigan finds</h3><p>Meijer shows the label, often without the year. Woods Wholesale Wine lists specific vintages elsewhere in Michigan. Listings are price references, not live stock.</p>
+ <button class="outline" data-action="listed">All Michigan picks</button>`)
+$('method').onclick=$('help').onclick=help
+$('filters').onclick=filterDialog
+$('close').onclick=()=>$('modal').close()
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
+$('search').oninput=()=>{if(mode==='hunt'){mode='all'}limit=12;render()}
+$('search').onkeydown=e=>{if(e.key==='Enter')$('search').blur()}
+$('clear').onclick=()=>{$('search').value='';$('search').focus();render()}
+$('sort').onchange=render
+$('home').onclick=()=>{reset('hunt');render()}
+$('saved').onclick=()=>{reset(mode==='saved'?'hunt':'saved');render()}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button')
+ if(!el)return
+ const {open,save,mode:next,unset,action}=el.dataset
+ if(open){details(open);return}
+ if(save){
+  const removed=saved.delete(save)
+  if(!removed)saved.add(save)
+  let message=removed?'Removed from saved':'Vintage saved'
+  try{localStorage.setItem(fileKey,JSON.stringify([...saved]))}catch{message='Saved changes for this session only'}
+  render()
+  if($('modal').open){$('modal').close()}
+  else document.querySelector('[data-save="'+save+'"]')?.focus({preventScroll:true})
+  $('toast').textContent=message;$('toast').hidden=false
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,1600)
+  return
+ }
+ if(next){reset(next)}
+ else if(unset)delete filters[unset]
+ else if(action==='reset')filters={}
+ else if(action==='more')limit+=12
+ else if(action==='listed'||action==='local'){
+  $('modal').close();reset('all')
+  filters.store=action==='local'?'Grand Rapids':'All listings'
+  $('tabs').scrollIntoView({block:'start'})
+ }else return
+ render()
+})
+render()
+if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+
+
+</script>
+</body></html>
