@@ -180,7 +180,18 @@ body:has(dialog[open]){overflow:hidden}
 .top-five{background:var(--wine);color:#fffdf7;border:1px solid var(--ink);box-shadow:0 2px 0 var(--ink);border-radius:12px;min-height:48px;width:100%;padding:10px;font-size:15px;line-height:1.25}
 .top-five:hover{color:white;background:#811936}
 .top-five svg{fill:#ffda73;stroke:#ffda73}
-#compilation{margin:0 0 20px;max-width:410px}
+.rank-actions{display:flex;flex-wrap:wrap;gap:10px 14px}
+.rank-actions:has(button:not([hidden])){margin-bottom:20px}
+.rank-actions button{max-width:350px;flex:1 1 280px}
+.value-button{background:#ffe49c;color:var(--ink)}
+.value-button:hover{background:#ffda73;color:var(--ink)}
+.ranking-choice{display:flex;gap:3px;margin:17px 0 0;border:1px solid #d2beae;border-radius:12px;background:var(--paper);padding:3px}
+.ranking-choice button{flex:1;font-size:14px;border-radius:9px;min-height:40px;padding:5px}
+.ranking-choice [aria-pressed=true]{background:var(--wine);color:white}
+#content .rank-rule{font-size:13px;color:var(--muted);margin:10px 0 14px}
+#content .ranking-choice + .rank-rule + .group-title{margin-top:14px}
+.wine-list .bottle:first-child .rank{background:#ffda73}
+@media(max-width:700px){.rank-actions button{max-width:none}}
 .return{color:var(--wine);padding:4px 10px 14px 0;margin-bottom:6px;min-height:40px}
 #content .group-title{font:750 12px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:1.15px;color:var(--muted);text-transform:uppercase;margin:22px 0 7px}
 .wine-list{list-style:none;margin:0;padding:0}
@@ -191,6 +202,40 @@ body:has(dialog[open]){overflow:hidden}
 .evidence{font-size:13px;line-height:1.7;margin-top:4px}
 .cost{font-size:15px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 @media(max-width:420px){.top-five{font-size:14px}.bottle{gap:7px}.bottle strong{font-size:15px}.bottle-meta{font-size:12px}}
+.bottle:has(.label-shot){grid-template-columns:70px minmax(0,1fr) auto;position:relative}
+.bottle:has(.label-shot) .rank{position:absolute;left:-6px;top:7px;width:25px;box-shadow:0 1px 3px #36182721;pointer-events:none}
+.label-shot{display:block;background:#fff;border:1px solid #dfd4c7;border-radius:9px;cursor:zoom-in;height:90px;padding:3px;align-self:start;overflow:hidden}
+.label-shot:hover{border-color:var(--wine)}
+.label-shot img{width:100%;height:100%;object-fit:contain;display:block}
+#photo{padding:16px;text-align:center;width:min(460px,94vw)}
+#photo img{width:100%;height:54vh;height:54dvh;object-fit:contain;display:block;border-radius:12px;background:white}
+#photo h2{font-size:22px;margin:14px 0 6px}
+#photo a,.opinions summary{color:var(--wine);font-size:14px}
+#photo button{margin-top:14px;width:100%}
+.opinions{font-size:13px;margin-top:6px;line-height:1.45;overflow-wrap:anywhere}
+.opinions summary{cursor:pointer;font-weight:650;font-size:13px;padding:3px 0}
+.opinions a{display:block;padding:6px 0}
+.opinions[open]{padding:4px 0}
+#scan{background:var(--white);border:1.5px solid var(--ink);color:var(--ink)}
+#shelf canvas{width:100%;max-height:210px;object-fit:contain;border-radius:10px}
+#shelf textarea{font:16px/1.4 inherit;font-family:inherit;font-size:16px;color:var(--ink);width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin:6px 0}
+#shelf .outline,#shelf label.primary{width:100%;cursor:pointer;display:flex;justify-content:center;gap:8px;align-items:center;font-weight:700}
+#shelf .outline{margin-top:9px}
+#shelf .match{margin:12px 0;padding:14px;background:#fff3d8;border-radius:15px}
+#shelf .match strong{font:700 19px/1.25 var(--serif)}
+#shelf .match .label-shot{float:right;width:62px;margin-left:6px}
+#shelf .match .note{margin-top:6px}
+#shelf .match>div:last-child{clear:both}
+#shelf .danger{background:#ffe2e2}
+#shelf summary{cursor:pointer;padding:10px 0;font-weight:650}
+#shelf #progress{font-size:14px;margin:12px 0;color:var(--wine)}
+#shelf .shelf-file{position:absolute;opacity:0;width:1px;height:1px}
+#shelf .primary:focus-within{outline:3px solid #916003}
+@media(max-width:420px){.bottle:has(.label-shot){grid-template-columns:59px minmax(0,1fr) auto}.label-shot{height:82px}.bottle:has(.label-shot) .rank{font-size:14px;line-height:21px;height:21px;width:21px}}
+#scan svg,#shelf svg{stroke:currentColor;fill:none;width:20px;height:20px}
+#shelf label.primary{border-radius:12px}
+#shelf .sample{font-size:14px;color:var(--wine);display:flex;margin:10px auto;padding:7px}
+#shelf .clearphoto{font-size:14px;margin:8px auto;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -216,13 +261,18 @@ body:has(dialog[open]){overflow:hidden}
 </div>
 <label class="sort"><i data-icon="sort"></i><select aria-label="Sort by" id="sort"><option value="featured">Scout’s order</option><option value="score">Highest rated</option><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="region">Region A–Z</option><option value="country">Country A–Z</option><option value="price">Lowest price</option></select><i data-icon="down"></i></label></div>
 <div class="summary"><h2 id="title"></h2><span role="status" id="results"></span></div>
+<div class="rank-actions">
+<button id="scan" class="top-five"><i data-icon="camera"></i>Scan a shelf</button>
 <button hidden id="compilation" class="top-five" data-top="results"><i data-icon="star"></i>Show 5 top wines in this category</button>
+<button id="bestValue" class="top-five value-button" data-top="results" data-ranking="value"><i data-icon="tag"></i>Best Bang for Your Buck</button>
+</div>
 <div id="cards"></div>
 <div id="more"></div>
 </div>
 </main>
 <footer class="wrap"><span>Vintage scores from <a href="https://www.wineenthusiast.com/wine-vintage-chart/" target="_blank" rel="noopener">Wine Enthusiast</a> · 2026 edition</span><button id="method">How it works <i data-icon="help"></i></button></footer>
 <dialog id="modal" aria-labelledby="dialogTitle"><div id="content"></div><button id="close" aria-label="Close dialog"><i data-icon="close"></i></button></dialog>
+<dialog id="photo" aria-labelledby="labelTitle"><img id="labelImage" referrerpolicy="no-referrer" alt=""><h2 id="labelTitle"></h2><a id="labelSource" target="_blank" rel="noopener noreferrer"></a><div class="evidence">Label reference only. The year and packaging may differ.</div><button class="outline" id="backToWines">Back to list</button></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 // Selected Wine Enthusiast 2026 chart ratings, newest first (2024 through 2019).
@@ -663,6 +713,8 @@ function landscape(r){
 'use strict';
 const $ = id=>document.getElementById(id)
 const paths={
+ camera:'M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ tag:'M3 3h9l10 10-9 9L3 12ZM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
  compass:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M16 8l-2.4 5.6L8 16l2.4-5.6Z',
  bookmark:'M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z',
  close:'M6 6l12 12M6 18 18 6',
@@ -705,6 +757,9 @@ for(const b of bottles){
  reviewPool.push({...b,id,key:b.id,year:+y})
 }
 const byBottle=(a,b)=>b.points-a.points||a.price-b.price||b.year-a.year||a.name.localeCompare(b.name)
+// Use cents so price differences and ties are exact. The displayed score stays unchanged.
+const valueCents=w=>400*w.points-Math.round(100*w.price)
+const byValue=(a,b)=>valueCents(b)-valueCents(a)||a.price-b.price||byBottle(a,b)
 function matchesStore(w,store){
  return !store||!!w.store&&(store==='All listings'||w.store.includes(store==='Exact year listed'?'Woods':store))
 }
@@ -716,11 +771,12 @@ function firstOffer(r,f=filters){
  if(local)return r.b
  return candidates(r,f).sort(byBottle)[0]
 }
-function ranked(r){
- const relevant=r?[]:results().map(v=>v.key)
+function ranked(r,ranking='score'){
+ const compare=ranking==='value'?byValue:byBottle
+ const relevant=r?[]:(mode==='hunt'?all:results()).map(v=>v.key)
  const pool=reviewPool.filter(w=>(r?w.id===r.id:relevant.includes(w.key))&&inBudget(w.price,filters.price)&&matchesStore(w,filters.store))
  const exact=w=>!r||w.year===r.year
- pool.sort((a,b)=>Number(exact(b))-Number(exact(a))||byBottle(a,b))
+ pool.sort((a,b)=>Number(exact(b))-Number(exact(a))||compare(a,b))
  // Prefer separate labels over repeats of a producer's same wine in other years.
  const chosen=[],seen=new Set()
  for(const wine of pool){
@@ -728,31 +784,434 @@ function ranked(r){
   if(!seen.has(label)){chosen.push(wine);seen.add(label)}
  }
  for(const wine of pool)if(!chosen.includes(wine))chosen.push(wine)
- return chosen.slice(0,5).sort((a,b)=>Number(exact(b))-Number(exact(a))||byBottle(a,b))
+ return chosen.slice(0,5).sort((a,b)=>Number(exact(b))-Number(exact(a))||compare(a,b))
 }
-function bottleRow(w,index){
+// Link by review URL, so reordering records cannot swap labels.
+const labelArt={"trapiche-2023-medalla-malbec-mendoza":["https://taafrl.vtexassets.com/arquivos/ids/162011/vinho-trapiche-medalla-malbec.jpg?v=638354980216170000","https://www.todovino.com.br/vinho-trapiche-medalla-malbec-750ml/p"],
+"trivento-2023-golden-reserve-malbec-lujan-de-cuyo":["https://acdn-us.mitiendanube.com/stores/001/384/985/products/trivento-golden-reserve-malbec-1c86369b61532f7b8917558076685217-1024-1024.webp","https://enotek.com.ar/productos/trivento-golden-reserve-malbec-x-750cc/"],
+"argento-2023-estate-collection-malbec-mendoza":"w_1468371","terrazas-de-los-andes-2022-reserva-malbec-mendoza":["https://kentstreetcellars.com.au/cdn/shop/files/terrazas-tasting_1000x1000.jpg?v=1763691123","https://kentstreetcellars.com.au/products/terrazas-reserva-malbec-2022"],
+"bodega-septima-2023-septima-obra-reserva-malbec-mendoza":["https://www.vinoseleccion.co.uk/media/catalog/product/cache/b90ba092220af9da7027f1f4258d7e17/s/e/septima-malbec_4_5.jpg","https://www.vinoseleccion.co.uk/septima-obra-malbec-reserva-2023"],
+"antigal-2023-uno-malbec-mendoza":"w_1450305","bodega-renacer-2023-punto-final-malbec-mendoza":["https://d2j6dbq0eux0bg.cloudfront.net/images/84795290/3601220328.jpg","https://shop.france44.com/products/Punto-Final-Malbec-2021-p533208254"],
+"finca-el-origen-2023-reserva-malbec-uco-valley":"w_1450939","montes-2022-alpha-carmenere-colchagua-valley":["https://images.tcdn.com.br/img/img_prod/1268793/montes_alpha_carmenere_2022_1_20260219143035_12c473a4dc81.jpg","https://www.woodswine.com.br/montes-alpha-carmenere-2022"],
+"veramonte-2022-carmenere-colchagua-valley":["https://diy335ne.user.webaccel.jp/cache/images/item/da/da/5fb55026d9bbe337dacd108b78642511a7c1dada.1200x1200.fill.png","https://www.mottox.co.jp/catalog/wine/620853"],
+"chateau-sigognac-2022-cru-bourgeois-bordeaux-style-red-blend-medoc":["https://images.tcdn.com.br/img/img_prod/722924/vinho_chateau_sigognac_medoc_bordeaux_750ml_3721_1_e8b00bbf23bcbfcadc360f5e87a5259c_20250911111357.png","https://www.degusti.com.br/tipo/vinho-tinto/vinho-chateau-sigognac-medoc-bordeaux-750ml"],
+"les-hauts-de-bel-air-2022-medoc":["https://premiumcellars.ae/cdn/shop/files/belairbor.png?v=1737706338","https://premiumcellars.ae/products/sichel-les-hauts-de-bel-air-bdx-red-75"],
+"chateau-de-panigon-2022-cru-bourgeois-medoc":["https://cdn.auchan.fr/media/S01000000041RL6PRIMARY_0x0/B2CD/?fit=pad&format=rw&height=2048&quality=75&width=2048","https://www.auchan.fr/aop-medoc-chateau-panigon/pr-C1852274"],
+"georges-duboeuf-2023-beaujolais-villages":"2025-01-24T15_19_03.551433921877-86_APR25","domaine-des-nugues-2023-gamay-beaujolais-villages":["https://images.silpo.ua/v2/products/744x744/webp/f3beefd2-7f3b-499f-b9d4-bf5845f3f4ec.png","https://silpo.ua/product/vyno-domaine-des-nugues-beaujolais-villages-636925"],
+"pardon-et-fils-2023-beaujolais-villages":["https://aem.lcbo.com/content/dam/lcbo/products/0/3/8/0/038054.jpg.thumb.1280.1280.jpg","https://www.lcbo.com/en/pardon-fils-cuvee-p-beaujolais-villages-2023-38054"],
+"louis-jadot-2022-beaujolais-villages":["https://liquorandmore.com/cdn/shop/files/JadotBeaujolaisVillages.webp?v=1743287809","https://liquorandmore.com/products/louis-jadot-beaujolais-villages-gamay-750ml"],
+"domaine-de-lamandine-2022-syrah-grenache-cotes-du-rhone-villages-seguret":["https://cdn.nimbu.io/s/kgtnd02/assets/1716881211103/seguret_rouge_history.jpeg","https://www.upperwine.com/products/seguret-domaine-de-l-amandine-2022"],
+"domaine-rouge-garance-2022-feuille-de-garance-red-cotes-du-rhone":["https://www.liquortoship.com/cdn/shop/products/DomGaranceFeuilleDeGarance2018-750ml_grande.jpg?v=1695341943","https://www.liquortoship.com/products/dom-garance-feuille-de-garance-cdr-2022-750ml"],
+"domaine-des-bouzons-2022-la-felicite-rhone-style-red-blend-cotes-du-rhone":["https://cdn11.bigcommerce.com/s-t5ovgcn8tc/images/stencil/1280x1280/products/30832/47205/101139183786ffc7177e283664085c971bdbf3eb__56527.1727201085.jpg?c=1&imbypass=on","https://abcfws.com/domaine-des-bouzons-cotes-du-rhone-la-felicite/173755"],
+"cellier-des-dauphins-2022-reserve-red-cotes-du-rhone":["https://media-viniou.com/wine-info/46363/vin-rouge-sec-reserve-cellier-des-dauphins-2022-france-vallee-du-rhone-cotes-du-rhone-1.png","https://www.viniou.fr/vins/pays/france/104_vallee-du-rhone/119_cotes-du-rhone/46363_cellier-des-dauphins-reserve-2022"],
+"la-chasse-des-princes-2022-rhone-style-red-blend-cotes-du-rhone":["https://everyday-wines.com/cdn/shop/files/LaChassedesPrincesCotes-du-Rhone2022_RhoneValley_France.jpg?v=1767395897&width=1080","https://everyday-wines.com/cdn/shop/files/LaChassedesPrincesCotes-du-Rhone2022_RhoneValley_France.jpg?v=1767395897&width=1080"],
+"thierry-delaunay-2023-manior-sauvignon-blanc-touraine":["https://img-majestic-live.mncdn.com/mnpadding/400/400/ffffff/Content/Images/Originals/0062118_0.jpeg","https://www.majestic.co.uk/wines/thierry-delaunay-sauvignon-blanc-05097"],
+"domaine-francois-cartier-2023-sauvignon-blanc-sauvignon-blanc-touraine":["https://www.thebottleclub.com/cdn/shop/files/domaine-francois-cartier-touraine-sauvignon-blanc-75cl-white-wine-28383518523507.png?v=1703659885","https://www.thebottleclub.com/products/domaine-francois-cartier-touraine-sauvignon-blanc"],
+"domaine-de-la-rochette-2023-sauvignon-blanc-touraine":["https://jadopteunvin.fr/3948-large_default/rochette-sauvignon-2023-blanc.jpg","https://jadopteunvin.fr/vins/1652-rochette-sauvignon-2023-blanc.html"],
+"domaine-du-vieil-orme-2023-sauvignon-blanc-sauvignon-blanc-touraine":["https://cityhive-production-cdn.cityhive.net/products/5f218711cbfc5431cd3ec848/large.png?format=square","https://frederickwinehouse.com/shop/product/domaine-du-vieil-orme-sauvignon-blanc/58ef81f178c81a26ec183840?option-id=67cb494ec5d6118bffe1f4c4c198e912a24da165cbca894de53e8980d7b2bf4b"],
+"alain-de-la-treille-2021-sauvignon-blanc-touraine":["https://www.wine.com/product/images/w_480%2Cc_fit%2Cq_auto%3Agood%2Cfl_progressive/k6puqmmiajkwq8g3qcpm.jpg","https://www.wine.com/product/alain-de-la-treille-touraine-sauvignon-blanc-2021/1086871"],
+"domaine-du-vieil-orme-2022-sauvignon-blanc-touraine":["https://www.vintage38greendale.com/cdn/shop/files/7573A3A9-6B90-47F9-B55B-803D49C5FABB_1024x1024.jpg?v=1752352333","https://www.vintage38greendale.com/cdn/shop/files/7573A3A9-6B90-47F9-B55B-803D49C5FABB_1024x1024.jpg?v=1752352333"],
+"st-christopher-2023-piesporter-goldtropfchen-auslese-riesling-mosel":["https://www.binnys.com/cdn-cgi/image/width%3D690%2Cheight%3D690%2Cfit%3Dpad%2Cbackground%3D%23fff%2Cformat%3Dauto/globalassets/catalogs/binnys/29/2956/295631/295631.jpg?v=638278784640000000","https://www.binnys.com/wine/white-wines/riesling/st-christopher-piesporter-goldtropfchen-riesling-auslese-295631/"],
+"podere-la-cappella-2022-sangiovese-merlot-chianti-classico":["https://maxcanton.com/cdn/shop/products/Vini-rossi-Max-Canton_091.png?v=1618648242","https://maxcanton.com/cdn/shop/products/Vini-rossi-Max-Canton_091.png?v=1618648242"],
+"fattoria-di-valiano-2022-sangiovese-merlot-chianti-classico":["https://thewinefeed.com/cdn/shop/files/valiano_86428aa0-b48c-4365-aab0-22b1098b10f8.jpg?v=1714065063&width=1946","https://thewinefeed.com/cdn/shop/files/valiano_86428aa0-b48c-4365-aab0-22b1098b10f8.jpg?v=1714065063&width=1946"],
+"tesoro-della-regina-2022-sangiovese-chianti-classico":["https://www.totalwine.com/dynamic/490x/images/130283750/130283750-1-fr.png","https://www.totalwine.com/wine/red-wine/sangiovese/tesoro-della-regina-chianti-classico/p/130283750"],
+"castello-di-monsanto-2023-sangiovese-chianti-classico":["https://maxcanton.com/cdn/shop/products/Vini-rossi-Max-Canton_095.png?v=1618646954","https://maxcanton.com/cdn/shop/products/Vini-rossi-Max-Canton_095.png?v=1618646954"],
+"spy-valley-wines-2024-sauvignon-blanc-marlborough":["https://www.drinkfinder.co.uk/cdn/shop/files/xxl_111455_25.jpg?v=1753182924&width=1445","https://www.drinkfinder.co.uk/cdn/shop/files/xxl_111455_25.jpg?v=1753182924&width=1445"],
+"whitehaven-2024-sauvignon-blanc-marlborough":"WHV_24_SauvBlanc_750mL_Face2_0824","jules-taylor-2024-sauvignon-blanc-marlborough-1468535":["https://pointwines.co.nz/cdn/shop/files/jt_2024-07-11T02_49_39.248Z_1200x1200.png?v=1720666181","https://pointwines.co.nz/products/jules-taylor-sauvignon-blanc-2023"],
+"orchard-lane-wines-2024-sauvignon-blanc-marlborough":["https://www.darcywine.co.uk/cdn/shop/products/OrchardLaneSauvblanc600_1200x1200.jpg?v=1643816154","https://www.darcywine.co.uk/cdn/shop/products/OrchardLaneSauvblanc600_1200x1200.jpg?v=1643816154"],
+"auntsfield-2023-single-vineyard-sauvignon-blanc-marlborough":["https://item-shopping.c.yimg.jp/i/n/co2s_61004959_1_d_20251222174127","https://store.shopping.yahoo.co.jp/co2s/61004959.html"],
+"nautilus-estate-2024-sauvignon-blanc-marlborough":["https://media.nicks.com.au/products/feb9aaac/2024-nautilus-sauvignon-blanc.jpg","https://www.nicks.com.au/products/2024-nautilus-sauvignon-blanc"],
+"blalock-moore-2024-sauvignon-blanc-marlborough":"w_1452191","the-better-half-2024-sauvignon-blanc-marlborough":"L-BH-SB-24fr","babich-black-label-2024-sauvignon-blanc-marlborough":["https://parkhillcellars.com.au/cdn/shop/files/BABICH_BLACK_LABEL_SAUV_BLANC_750ML_2_800x.png?v=1759454315","https://parkhillcellars.com.au/cdn/shop/files/BABICH_BLACK_LABEL_SAUV_BLANC_750ML_2_800x.png?v=1759454315"],
+"carrick-2022-unravelled-pinot-noir-central-otago":["https://worldwine.com.au/cdn/shop/files/Carrick_Unravelled-2022.jpg?v=1745433624&width=1214","https://worldwine.com.au/products/carrick-unravelled-pinot-noir-2022?srsltid=AfmBOopSxLnOUJ2HjCV-WWu4Knf63T4UgPN1GigetL8nAWvFqKrKPq4r"],
+"tradicion-h-2021-crianza-tempranillo-rioja":"w_1449387","bodegas-taron-2021-crianza-tempranillo-rioja":["https://lovewine.je/cdn/shop/files/Bodegas-Taron-Crianza-Rioja-Alta.webp?v=1743645099","https://lovewine.je/products/bodegas-taron-crianza-rioja-alta"],
+"vina-eguia-2021-reserva-tempranillo-rioja":"w_1482934","bodegas-faustino-2021-crianza-tempranillo-rioja":["https://www.marketviewliquor.com/mm5/graphics/00000001/FAUSTINORIOJA.jpg","https://www.marketviewliquor.com/product/faustino-vii-rioja-750-ml"],
+"vinedos-sierra-cantabria-2021-unica-reserva-tempranillo-rioja":["https://www.winetodeliver.com/cdn/shop/products/SierraCantabriaRiojaReservaUnica2016-750ML_0d9e6a9f-606b-4b77-8ef6-c647bcf0d149.jpg?v=1696176707","https://www.winetodeliver.com/cdn/shop/products/SierraCantabriaRiojaReservaUnica2016-750ML_0d9e6a9f-606b-4b77-8ef6-c647bcf0d149.jpg?v=1696176707"],
+"vinos-atlantico-2021-cortijo-tempranillo-rioja":"w_1469848","altanza-2021-altanza-crianza-tempranillo-rioja":"w_1447686","hesvera-2022-roble-tinto-fino-ribera-del-duero":["https://www.lapequenabodega.com/1321128-large_default/hesvera-roble.jpg","https://www.lapequenabodega.com/es/roble/12-hesvera-roble-4030.html"],
+"protos-2022-9-meses-organic-tempranillo-ribera-del-duero":["https://www.vinoseleccion.co.uk/media/catalog/product/cache/b90ba092220af9da7027f1f4258d7e17/p/r/protos-9-meses-eco_1_1_1_10.jpg","https://www.vinoseleccion.co.uk/protos-9-meses-2022"],
+"santa-eulalia-2022-conde-siruela-roble-tempranillo-ribera-del-duero":["https://www.yopongoelhielo.com/3132-thickbox_default/conde-de-siruela-roble.jpg","https://www.yopongoelhielo.com/es/vino-tinto/2060-conde-de-siruela-roble.html"],
+"protos-2024-roble-tempranillo-ribera-del-duero":["https://tienda.bodegasprotos.com/416-large_default/protos-roble-2024.jpg","https://tienda.bodegasprotos.com/inicio/6329-protos-roble-2024.html"],
+"protos-2023-roble-tempranillo-ribera-del-duero":["https://www.licorea.com/images/magictoolbox_cache/4b5eb3b80f27eda806d8fcd0e2b8f318/4/2/426/original/1955369943/protos-roble.jpg","https://www.licorea.com/protos-roble-2021-p-426.html?language=en"],
+"rectoral-do-umia-2022-calazul-albarino-albarino-rias-baixas":["https://www.rutaselecta.com/231-thickbox_default/calazul-albarino.jpg","https://www.rutaselecta.com/vino-blanco/135-calazul-albarino.html"],
+"bodegas-chaves-2022-castel-de-fornos-albarino-albarino-rias-baixas":["https://www.videga.com.br/cdn/shop/files/castel-fornos-abarino-1.jpg?v=1701124241&width=1445","https://www.videga.com.br/cdn/shop/files/castel-fornos-abarino-1.jpg?v=1701124241&width=1445"],
+"lagar-de-indra-2022-albarino-albarino-rias-baixas":["https://reciprocal.co.za/cdn/shop/files/4420.png?v=1710184397&width=1946","https://reciprocal.co.za/cdn/shop/files/4420.png?v=1710184397&width=1946"],
+"pazo-cilleiro-2021-albarino-rias-baixas":["https://www.liquorland.co.nz/content/products/bodegas-pazo-cilleiro-albarino-750ml-799322-35997.jpg?auto=webp&canvas=1%3A1&fit=bounds&height=1440&optimize=high&width=1440","https://www.liquorland.co.nz/bodegas-pazo-cilleiro-albarino-750ml-799322"],
+"gomez-y-rial-2021-compostelae-albarino-rias-baixas":["https://cdn.shoplightspeed.com/shops/635360/files/70877404/1652x2313x2/gomez-y-rial-compostelae-albarino.jpg","https://www.elementalspirits.co/gomez-y-rail-compostelae-albarino.html"],
+"kirkland-signature-2023-suscol-vineyard-cabernet-sauvignon-napa-valley":"w_1479771","kirkland-signature-2023-cabernet-sauvignon-napa-valley":"w_1464644","kirkland-signature-2020-cabernet-sauvignon-napa-valley":["https://api-runner.a-ok.app/static/images/aoktwq5zQGe9Bua-hD8BuAuHzc-SG6J2aJHX-HEM6vPDFVsoXMviUXdr6aZUcEsC9pH37-Gdu5LMi7p8pHQwx6MlkobfnkWstsbyNHGV5NMiQS2nymMAba7fpYiLwBtoIdN_2Wp8GvcemdWSKe_Z2TxzyJ-iGXKkyEFvx0uz_59D5WoQ2ofmw%3D%3D","https://app.warehouserunner.com/costco/929290-kirkland-signature-cabernet-sauvignon-napa-valley-ca-750ml"],
+"sonoma-highway-2023-cabernet-sauvignon-sonoma-county":"w_1470788","ide-2023-lamplighter-cabernet-sauvignon-sonoma-county":["https://res.cloudinary.com/htt8g4cd/image/upload/w_600%2Ch_600%2Cc_pad%2Cf_auto%2Cq_auto%2Ce_sharpen/wp/reviews/labels/wine/w_1451047","https://www.wineenthusiast.com/buying-guide/ide-2022-lamplighter-cabernet-sauvignon-sonoma-county/"],
+"no-strings-attached-2023-cabernet-sauvignon-sonoma-county":"w_1467440","interpretation-2023-cabernet-sauvignon-sonoma-county":"w_1468070","ide-2022-lamplighter-cabernet-sauvignon-sonoma-county":"w_1451047","cru-winery-2023-pinot-noir-monterey":"w_1478506","highlands-41-wines-2023-pinot-noir-monterey":"w_1471718","lyric-2022-pinot-noir-monterey-county":["https://cdn.shopify.com/s/files/1/0692/3213/2403/products/LYRIC-Mockup-V1BBottleShot_900x.png?v=1671651314","https://cdn.shopify.com/s/files/1/0692/3213/2403/products/LYRIC-Mockup-V1BBottleShot_900x.png?v=1671651314"],
+"chloe-2023-pinot-noir-monterey-county":["https://www.marketviewliquor.com/mm5/graphics/00000001/CHLOEPINOTNOIR.jpg","https://www.marketviewliquor.com/product/wine/chloe-pinot-noir-750-ml"],
+"blue-canyon-2023-pinot-noir-monterey":["https://www.everythingwine.ca/media/catalog/product/3/2/320776_blue_canyon_pinot_noir.jpg?bg-color=255%2C255%2C255&canvas=700%3A700&fit=bounds&height=700&quality=80&width=700","https://www.everythingwine.ca/blue-canyon-pinot-noir-750-ml"],
+"francis-ford-coppola-2021-diamond-collection-cabernet-sauvignon-paso-robles":["https://cdn11.bigcommerce.com/s-0ddlsmhg83/images/stencil/original/products/2771/2988/francis-coppola-diamond-series-paso-robles-cabernet__16227.1752495307.1280.1280__90310.1768034643.jpg?c=1","https://shopwinedirect.com/12-bottle-case-francis-coppola-diamond-collection-paso-robles-cabernet-2021-w-shipping-included.html"],
+"medina-gap-2021-cabernet-sauvignon-paso-robles":["https://www.totalwine.com/media/sys_master/twmmedia/hca/hf0/27462105464862.png","https://www.totalwine.com/wine/red-wine/cabernet-sauvignon/medina-gap-paso-robles-cabernet/p/2126217086"],
+"j-lohr-2021-seven-oaks-cabernet-sauvignon-paso-robles":["https://casewinelife.com/cdn/shop/files/j-lohr-seven-oaks-cabernet-sauvignon-588982_3ff0cf24-92ce-4f8d-8dd5-196a448cefd4_grande.jpg?v=1758112115","https://casewinelife.com/products/j-lohr-seven-oaks-cabernet-sauvignon"],
+"7-cellars-2019-the-farm-collection-cabernet-sauvignon-paso-robles":["https://icdn.bottlenose.wine/images/full/697874.gif?ar=1&crop=entropy&fit=crop","https://www.stationplazawine.com/products/14367775/7cellars-the-farm-collection-cabernet-sauvignon-2019"],
+"rare-north-2023-pinot-noir-willamette-valley":["https://media.liquormax.com/eq4rxnkvcouvc1anfqqhe/rare-north-pinot-noir.webp","https://www.lisasliquorbarn.com/wine/red-wine/pinot-noir/2023-rare-north-pinot-noir-750ml"],
+"garageland-2021-pinot-noir-willamette-valley":["https://www.winedispensary.com/cdn/shop/files/PortlandWineCo._Garageland_PinotNoir_WillametteValley_Oregon.png?v=1753198566","https://www.winedispensary.com/cdn/shop/files/PortlandWineCo._Garageland_PinotNoir_WillametteValley_Oregon.png?v=1753198566"],
+"castle-rock-2023-pinot-noir-willamette-valley":["https://buywinesonline.com/cdn/shop/files/CastleRockPinotNoirWillametteValley_600x600_crop_center.jpg?v=1699320069","https://buywinesonline.com/products/castle-rock-pinot-noir-willamette-valley-750-ml"],
+"jolete-2021-le-verre-cuvee-pinot-noir-willamette-valley":["https://static.wineaccess.com/media/optimized/images/products/2022/10/2021_Jolete_Pinot_Noir_Le_Verre_Cuvee_Willamette_Valley_Bottleshot/9c97376fb0a7dd6dce33e3b500b52f09.png","https://www.wineaccess.com/catalog/2021-le-cadeau-vineyard-jolete-pinot-noir-le-verre-cuvee-willamette-valley_1b021a54-07c2-4f67-bd48-2fb603b708e9/?srsltid=AfmBOopl1_ZXC1CHv5P4ceJFzHL3xBPla_4vLok5Ft7wccLDsoprDUJ6"],
+"airfield-estates-2023-merlot-yakima-valley":["https://www.saq.com/media/catalog/product/1/5/15358726-1_1727445188.png?fit=bounds&format=jpeg&height=&optimize=high&width=","https://www.saq.com/fr/15358726"],
+"airfield-estates-2021-merlot-yakima-valley":["https://146563265.cdn6.editmysite.com/uploads/1/4/6/5/146563265/7C776GPNKSO3AJ5EOMW3RM4P.jpeg","https://www.offthevinewineshop.com/product/airfield-estates-yakima-valley-merlot-2021/207"],
+"upwest-2023-merlot-wahluke-slope":"w_1490882","thomas-goss-2022-shiraz-mclaren-vale":["https://www.nataliemaclean.com/images/winepicks/33b62a663cb84ef34c2464d1644c82a2/349239-thomas-goss-shiraz-2022-label-1740432581.jpg","https://www.nataliemaclean.com/wine-reviews/thomas-goss-shiraz-2022/349239"],
+"bec-hardy-wines-2024-pertaringa-undercover-shiraz-mclaren-vale":["https://images.squarespace-cdn.com/content/v1/68d0cf98b40c4f67c4a30d9f/4a859427-9820-4580-838c-5daf5b516981/Ulithorne%2BAureus%2B2024%2C%2BMcLaren%2BVale-173.png","https://www.vinomasters.com.au/reviews/h3wk2jadpctf8pg-sd7my-pzfnj-hhap5"],
+"hugh-hamilton-wines-2021-the-rascal-shiraz-syrah-mclaren-vale":["https://tilleys-wines.com/cdn/shop/products/Untitleddesign-2020-03-13T103632.853.png?v=1751641328&width=1946","https://tilleys-wines.com/cdn/shop/products/Untitleddesign-2020-03-13T103632.853.png?v=1751641328&width=1946"],
+"hugh-hamilton-wines-2022-the-black-sheep-shiraz-syrah-mclaren-vale":["https://cdn.shopify.com/s/files/1/0173/0930/files/hugh-hamilton-the-black-sheep-mclaren-vale-shiraz-1080x1080.png?v=1748465243","https://dewinespot.co/products/hugh-hamilton-the-black-sheep-mclaren-vale-shiraz"],
+"thistledown-2021-cunning-plan-shiraz-mclaren-vale":["https://www.reservewines.co.uk/cdn/shop/products/Thistledown_CunningPlanShiraz2021_1200x.jpg?v=1665053524","https://www.reservewines.co.uk/products/thistledown-cunning-plan-shiraz"],
+"paxton-2022-now-shiraz-mclaren-vale":["https://guiltfreewine.com.au/cdn/shop/files/Paxton_NOWShiraz.png?v=1751732478","https://guiltfreewine.com.au/products/paxton-biodynamic-red-wine-shiraz-2022-mclaren-vale-now-preservative-free"],
+"thistledown-wines-2024-cunning-plan-shiraz-mclaren-vale":["https://d2j6dbq0eux0bg.cloudfront.net/images/17644304/2979106089.jpg","https://www.thistledownwines.com/our-wines/The-Cunning-Plan-Shiraz-2023-p702760008"],
+"santa-carolina-2023-el-pacto-carmenere-los-lingues":["https://www.casaflora.com.br/cdn/shop/files/610807.png?v=1784141814","https://www.casaflora.com.br/cdn/shop/files/610807.png?v=1784141814"],
+"vina-san-pedro-2023-1865-selected-vineyards-carmenere-colchagua-valley":["https://d9n7s0cf8h13p.cloudfront.net/tbgv26041727484010/images/products/3/1/2/6/2/7/312627/lcbo_1_750_bottle_h.png","https://www.thebeerguy.ca/wine-store-delivery/red-wine/carmenere/san-pedro-1865-selected-vineyards-las-lagunas-carmenere-2023/"],
+"emiliana-2022-57-rocas-carmenere-colchagua-valley":"w_1483779","casa-silva-2022-s7-carmenere-colchagua-valley":["https://images.tcdn.com.br/img/img_prod/712359/casa_silva_s7_single_block_carmenre_750ml_1_20250913100507_4a693ca33c8f.jpg","https://www.chiossi.com.br/vinhos/tintos/casa-silva-s7-single-block-carmenere-750ml"],
+"maquis-2020-gran-reserva-carmenere-colchagua-valley":["https://ewine.cl/4812-large_default/carmenere-gran-reserva-revela-vina-maquis.jpg","https://ewine.cl/vina-maquis/carmenere-gran-reserva-revela-vina-maquis-7804612730231-4420.html?srsltid=AfmBOorN-aT8ylVsR_Xxni9Sl1yZhAosLu4wiKkVyw1KA2FTLOHWGkWy"],
+"los-vascos-2021-cromas-gran-reserva-carmenere-colchagua-valley":["https://www.omycellar.com/cdn/shop/files/LosVascosCromasCarmenereGranReserva.png?v=1753800596&width=1946","https://www.omycellar.com/cdn/shop/files/LosVascosCromasCarmenereGranReserva.png?v=1753800596&width=1946"],
+"chateau-tour-saint-christophe-2022-grand-cru-classe-saint-emilion":["https://www.moncopaincaviste.com/Reserve/Tour-Saint-Christophe-Emilion-Grand-Cru-2022-0DB3CC8C8.jpg","https://www.moncopaincaviste.com/en/Tour-Saint-Christophe-Emilion-Grand-Cru-2022-19088.html"],
+"chateau-milandre-2023-grand-cru-merlot-cabernet-sauvignon-saint-emilion":["https://sanhruou.com/media/25072/catalog/Chateau-Milandre-Saint-Emilion-Grand-Cru.jpg","https://sanhruou.com/chateau-milandre-saint-emilion-grand-cru/"],
+"barton-guestier-2022-thomas-barton-reserve-saint-emilion":["https://images.vivino.com/thumbs/tL1n9sNyRkGWKe5GWgzPaQ_pb_600x600.png","https://www.vivino.com/en/thomas-barton-reserve-saint-emilion/w/1161113"],
+"chateau-laujac-2022-cru-bourgeois-medoc":["https://images.vivino.com/thumbs/1N_5HaiZTeuzNu1P-lrIJA_pb_600x600.png","https://www.vivino.com/en/laujac-medoc/w/1125327"],
+"chateau-poitevin-2022-cru-bourgeois-medoc":["https://cdn11.bigcommerce.com/s-x3kq5bcr0e/images/stencil/1280x1280/products/15849/8553/Chateau-Poitevin-Medoc-Cru-Bourgeois__76907.1740298716.png?c=1","https://redbottle.com.au/chateau-poitevin-medoc-cru-bourgeois-750ml/"],
+"chateau-du-retout-2022-cru-bourgeois-haut-medoc":["https://www.chateaunet.com/media/catalog/product/cache/6a6c50edcf064e05cd73ce39c8402c9a/1/0/100000941_B_64542a24d61ed_B.png","https://www.chateaunet.com/chateau-du-retout-1147198-chateau-du-retout-haut-medoc-rouge-2022-eqb"],
+"chateau-cap-leon-veyrin-2022-cru-bourgeois-superieur-bordeaux-style-red-blend-listrac-medoc":["https://jean-merlaut.com/7601-pdt_540/chateau-cap-leon-veyrin-2022.jpg","https://jean-merlaut.com/catalogue-des-vins/3645-chateau-cap-leon-veyrin-2022.html"],
+"chateau-ramafort-2020-cru-bourgeois-medoc":["https://www.saq.com/media/catalog/product/6/0/608596-1_1582133183.png?fit=bounds&format=jpeg&height=&optimize=high&width=","https://www.saq.com/fr/608596"],
+"nuiton-beaunoy-2021-le-prieure-bourgogne-hautes-cotes-de-nuits":["https://cdn.shopify.com/s/files/1/0610/8541/7689/files/BaseVisuelcavedumoros_15.png?v=1750240803","https://www.cavedumoros.com/produit/bourgogne-hautes-cotes-de-nuits-nuiton-beaunoy-le-prieure"],
+"chartron-et-trebuchet-2022-pinot-noir-bourgogne-hautes-cotes-de-nuits":["https://www.delea.ch/cdn/shop/files/bourgogne-pinor-noir-aop-chartron-et-trebuchet-rossi-chartron-et-trebuchet-75-cl-2022-1144304974.png?v=1741085329","https://www.delea.ch/products/bourgogne-pinor-noir-chartron-et-trebuchet"],
+"jean-claude-boisset-2019-bourgogne-hautes-cotes-de-nuits":["https://wineonline.ie/cdn/shop/files/JC_BOISSETCotesdenuits_92efc9e8-6f56-4260-ba14-f430f87453d3.jpg?v=1683796124","https://wineonline.ie/products/530"],
+"domaine-michel-goubard-2022-mont-avril-pinot-noir-cote-chalonnaise":["https://www.finewineandgoodspirits.com/ccstore/v1/images/?height=475&source=%2Ffile%2Fv6708759234988953755%2Fproducts%2F100032783_F1.jpg&width=475","https://www.finewineandgoodspirits.com/domaine-michel-goubard-et-fils-mont-avril-pinot-noir-bourgogne-cote-chalonnaise-2022/product/100032783"],
+"maison-chanzy-2019-les-caraby-mercurey":["https://baronmaxwines.com/cdn/shop/files/Wine-Pinot-Noir-Mercurey-Les-Caraby-Maison-Chanzy.webp?v=1717684957","https://baronmaxwines.com/cdn/shop/files/Wine-Pinot-Noir-Mercurey-Les-Caraby-Maison-Chanzy.webp?v=1717684957"],
+"maison-denuziere-2023-les-galets-syrah-crozes-hermitage":["https://www.totalwine.com/media/sys_master/twmmedia/h60/hdd/10220247613470.png","https://www.totalwine.com/wine/red-wine/rhone-blend/maison-denuziere-crozeshermitage-les-galets/p/172954750"],
+"domaine-du-murinais-2024-les-amandiers-syrah-crozes-hermitage":["https://www.5sens.wine/1732-thickbox_default/crozes-hermitage-rouge-les-amandiers-domaine-du-murinais-bio.jpg","https://www.5sens.wine/aop-crozes-hermitage/321-crozes-hermitage-rouge-les-amandiers-domaine-du-murinais-bio.html"],
+"delas-freres-2023-les-launes-syrah-crozes-hermitage":["https://www.lagrandeepicerie.com/on/demandware.static/-/Sites-lge-master-catalog/default/dwa5f01464/images/DIS/3359950416346_1.jpg","https://www.lagrandeepicerie.com/fr/maison-delas-freres-les-launes-aoc-crozes-hermitage-2023/200001161011.html"],
+"ogier-2021-lorientale-syrah-crozes-hermitage":["https://prikeshop.lt/app/uploads/imported-images/ogier-crozes-hermitage-lorientale-wine-66c5677c4f6bc.png","https://prikeshop.lt/product/ogier-crozes-hermitage-lorientale-wine/"],
+"domaine-remy-nodin-2022-le-mazel-syrah-crozes-hermitage":["https://rsp-wine.com/cdn/shop/files/Crozes-Hermitage.jpg?v=1716197135","https://rsp-wine.com/products/domaine-remy-nodin-crozes-hermitage-le-mazel-2021"],
+"delas-freres-2021-les-launes-syrah-crozes-hermitage":["https://optimuswine.com/5169-large_default/maison-delas-freres-les-launes-crozes-hermitage-rouge-2021-75cl.jpg","https://optimuswine.com/vin-rouge-rhone/2502-maison-delas-freres-les-launes-crozes-hermitage-rouge-2021-75cl.html?srsltid=AfmBOoqzDGT8325QW8DrhIrc7ZSYh_oyBdIZbKM9ZdHZIhf80zk9IMcK"],
+"domaine-francois-grenier-2024-chaussonot-syrah-saint-joseph":["https://www.vigneronsdexception.com/20976-medium_default/domaine-francois-grenier-saint-joseph-chaussonot-rouge-2024.jpg","https://www.vigneronsdexception.com/fr/francois-grenier-saint-joseph/8936-domaine-francois-grenier-saint-joseph-chaussonot-rouge-2024.html"],
+"domaine-remy-nodin-2024-guilherand-syrah-saint-joseph":["https://boutique-nodin.fr/257-large_default/saint-joseph-guilherand-remy-nodin.jpg","https://boutique-nodin.fr/en/rhone-valley-wines/20-saint-joseph-guilherand-remy-nodin.html"],
+"domaine-durand-2022-les-coteaux-syrah-saint-joseph":["https://media.cdnws.com/_i/49465/fb%7B630%7D-7162/143/63/les-coteaux.jpeg","https://www.lesbonsplansduvin.com/vallee-du-rhone/vallee-du-rhone-septentrional/saint-joseph-les-coteaux-rouge-2022-domaine-eric-et-joel-durand.html"],
+"domaine-clavel-2023-syrius-rhone-style-red-blend-cotes-du-rhone-villages-saint-gervais":"w_1474880","domaine-jaume-2021-la-source-courtois-red-cotes-du-rhone":["https://www.bighammerwines.com/cdn/shop/files/2021DomaineJaumeCourtoisLaSourceCotesduRhone.webp?v=1777999057&width=1024","https://www.bighammerwines.com/products/domaine-jaume-courtois-la-source-cotes-du-rhone"],
+"e-guigal-2023-rhone-style-red-blend-cotes-du-rhone":["https://optimuswine.com/3560-large_default/e-guigal-cotes-du-rhone-rouge-2023-75cl.jpg","https://optimuswine.com/vin-rouge-rhone/1806-e-guigal-cotes-du-rhone-rouge-2023-75cl.html"],
+"delas-freres-2023-saint-esprit-rhone-style-red-blend-cotes-du-rhone":["https://www.edelrausch.de/media/image/product/10748/lg/delas-freres-cotes-du-rhone-saint-esprit-2023.png","https://www.edelrausch.de/delas-freres-cotes-du-rhone-saint-esprit-2023"],
+"chateau-de-saint-cosme-2023-rhone-style-red-blend-cotes-du-rhone":["https://www.marketviewliquor.com/mm5/graphics/00000001/SAINTCOSMECOTEDURHONE.jpg","https://www.marketviewliquor.com/product/saint-cosme-cotes-du-rhone-750-ml"],
+"domaine-fabrice-gasnier-2022-vieilles-vignes-cabernet-franc-chinon":["https://caviste-vins-bio.com/3307-large_default/chinon-rouge-le-temps-des-cerises-2022-magnum.jpg","https://caviste-vins-bio.com/vallee-de-la-loire/3385-chinon-rouge-le-temps-des-cerises-2022-magnum.html"],
+"marc-bredif-2023-cabernet-franc-chinon":["https://cdn11.bigcommerce.com/s-0ddlsmhg83/images/stencil/original/products/6406/6640/marc-bredif-chinon-cabernet-franc__59694.1754742313.1280.1280__02887.1755242711.jpg?c=1","https://shopwinedirect.com/marc-bredif-chinon-cabernet-franc-2023.html"],
+"angelique-leon-2022-cabernet-franc-chinon":["https://www.championwinecellars.com/cdn/shop/files/52A53519-378D-4A57-A345-2C4B3D891208.jpg?v=1767660477","https://www.championwinecellars.com/products/2018-angelique-leon-chinon-cabernet-franc"],
+"domaine-de-la-chapelle-2024-les-joueurs-cabernet-franc-chinon":["https://www.salondesvinsdeloire.com/app/uploads/sites/8/2025/12/ddlc-joueurs-2024-v2-aspect-ratio-760-760.jpg","https://www.salondesvinsdeloire.com/produit/les-joueurs-2024-chinon-rouge/"],
+"domaine-de-la-noblaie-2022-les-chiens-chiens-cabernet-franc-chinon":["https://media.cdnws.com/_i/44805/5602/830/3/chinon-chiens-noblaie.jpeg","https://www.vinsbrunin.com/loire/chinon/chinon-les-chiens-chiens-domaine-de-la-noblaie-bio.html"],
+"paul-buisse-2024-cabernet-franc-chinon":["https://carwyncellars.com.au/cdn/shop/files/20260422_PaulBuisse-ChinonCabernetFrancAOP2024750ml_1.jpg?v=1776906812","https://carwyncellars.com.au/cdn/shop/files/20260422_PaulBuisse-ChinonCabernetFrancAOP2024750ml_1.jpg?v=1776906812"],
+"fritz-haag-2021-trocken-riesling-mosel":["https://cdn11.bigcommerce.com/s-0ddlsmhg83/images/stencil/836x836/products/13437/13747/fritz-haag-riesling-mosel-trocken__34049.1754742141.1280.1280__09590.1755243844.jpg?c=1","https://www.finewinehouse.com/fritz-haag-riesling-mosel-trocken-2021.html"],
+"weingut-karl-erbes-2023-urziger-wurzgarten-spatlese-riesling-mosel":["https://barriquesmarket.com/cdn/shop/products/KarlErbes_RieslingSpatlese_UrzigerWurzgarten.png?v=1604357428","https://barriquesmarket.com/products/karl-erbes-riesling-spatlese-urziger-wurzgarten"],
+"nik-weis-2023-st-urbans-hof-estate-old-vines-riesling-mosel":["https://vinoteki.ru/upload/iblock/674/et11xhdb1zfvjkxo07u1aoxn5oeg4rne.jpeg","https://vinoteki.ru/product/vino-beloe-polusladkoe-nik-weis-st-urbans-hof-riesling-old-vines-mosel-2023-075l/"],
+"weingut-karl-erbes-2023-urzuger-in-der-kranklei-spatlese-riesling-mosel":["https://images.vivino.com/thumbs/ttRlDfXGT8GRL44tTHuhQw_pb_600x600.png","https://www.vivino.com/en/riesling-weingut-karl-erbes-urziger-in-der-kranklei-riesling-spatlese-mosel-saar-ruwer/w/5987188"],
+"luca-bosio-2020-passato-nebbiolo-barolo":["https://images.vivino.com/thumbs/_ORZ09dpSSaGj9Y4QgV39A_pb_600x600.png","https://www.vivino.com/en/bosio-piedmont-passato-barolo/w/10042989"],
+"mohua-2022-pinot-noir-central-otago":"w_1486846","innocent-bystander-2022-pinot-noir-central-otago":["https://buywinesonline.com/cdn/shop/files/InnocentBystanderPinotNoirOtago2021.jpg?v=1700591172&width=900","https://buywinesonline.com/products/innocent-bystander-pinot-noir-otago-2022-750-ml"],
+"innocent-bystander-2021-pinot-noir-central-otago":["https://bottlebarn.com/cdn/shop/files/2021InnocentBystanderPinotNoir.png?v=1690678519","https://bottlebarn.com/products/2021-innocent-bystander-pinot-noir"],
+"akitu-2019-a2-pinot-noir-central-otago":["https://akitu.wine/cdn/shop/files/a2-situ_8e5d6951-e6be-499f-b393-dc9802e0cd73.jpg?v=1754964454&width=1445","https://akitu.wine/collections/2019-a2-pinot-noir"],
+"la-universal-2021-dido-red-red-montsant":["https://www.winealongthe101.com/uploads/9/9/2/4/9924340/dido1_orig.jpg","https://www.winealongthe101.com/a-quartet-of-wines-from-around-the-world-that-will-capture-your-heart.html"],
+"intruso-2019-grand-cuvee-red-montsant":["https://www.totalwine.com/dynamic/x1000%2Csq/images/231167750/231167750-1-fr.png","https://www.totalwine.com/wine/red-wine/red-blend/intruso-montsant-grand-cuvee-red-blend/p/231167750"],
+"etim-2021-garnatxa-negra-montsant":["https://www.vilaviniteca.es/media/catalog/product/cache/3ad20444762bbdde6309c9935a0d8d33/v/1/v143857.jpg","https://www.vilaviniteca.es/es/etim-grenache-2021.html"],
+"celler-pasanau-2020-ceps-nous-garnacha-priorat":["https://vinosraros.es/storage/images/image?remote=https%3A%2F%2Fvinosraros.es%2FWebRoot%2Fhostalia%2FShops%2F40656207%2F6545%2F1944%2F0B3F%2FEF8B%2F462E%2F7F00%2F0001%2F9E1A%2Fceps-nous-pasanau-priorat_3.jpg&shop=40656207","https://vinosraros.es/p/ceps-nous-2020-pasanau"],
+"vina-albina-2022-crianza-red-rioja":["https://wineonline.ie/cdn/shop/files/vac.jpg?v=1761913235","https://wineonline.ie/products/vina-albina-crianza"],
+"manzanos-2022-crianza-tempranillo-graciano-garncha-rioja":"w_1453462","marques-de-caceres-2022-crianza-tempranillo-rioja":"w_1476936","bodegas-ontanon-2022-crianza-tempranillo-rioja":["https://www.winepoole.co.uk/user/products/large/Ontanon%20Crianza%2025.jpg","https://www.winepoole.co.uk/red-wines/ontanon-rioja-crianza.html"],
+"bodegas-burgo-viejo-2022-crianza-tempranillo-rioja":["https://www.vinatis.co.uk/105282-detail_default/rioja-crianza-2022-bodegas-burgo-viejo.png","https://www.vinatis.co.uk/80595-rioja-crianza-2022-bodegas-burgo-viejo"],
+"cm-matarromera-2022-oinoz-crianza-tempranillo-rioja":["https://www.bodeboca.pt/sites/default/files/wines/2025-11/bot-oinoz-crianza-2017.jpg","https://www.bodeboca.pt/vinho/oinoz-crianza-2022"],
+"bodegas-ramon-bilbao-2022-crianza-tempranillo-rioja":["https://www.gourmets.net/img/Productos/1367471.jpg","https://www.gourmets.net/salon-gourmets/2026/catalogo-expositores/zamora-company/ramon-bilbao-crianza"],
+"bodegas-corral-2022-martin-corral-crianza-tempranillo-garnacha-rioja":["https://static.wixstatic.com/media/6ef960_1e88c806e5644d698e91c330b017cc0b~mv2.png/v1/fill/w_1200%2Ch_1200%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/6ef960_1e88c806e5644d698e91c330b017cc0b~mv2.png","https://www.patrickcellars.com/product-page/mart%C3%ADn-c%C3%B3rral-crianza-750ml"],
+"bodegas-muriel-2020-reserva-tempranillo-rioja":"w_1482931","la-rioja-alta-2020-vina-alberdi-reserva-tempranillo-rioja":["https://cdn11.bigcommerce.com/s-7syjdg7klr/images/stencil/1280x1280/products/30974/34173/rioja-alta-alberdi-2020__11517.1771736639.jpg?c=1","https://thewineemporium.com.au/la-rioja-alta-vina-alberdi-rioja-reserva-2020/"],
+"beronia-2020-reserva-tempranillo-rioja":"5_MAY25","monte-real-2020-reserva-tempranillo-rioja":["https://www.tomevinos.com/pub/media/catalog/product/cache/1c4774e181a37e0cff4431a300e1987a/m/o/monte-real-reserva-tomevinos.jpg","https://www.tomevinos.com/monte-real-reserva"],
+"altanza-2020-lealtanza-unico-tempranillo-rioja":["https://bodegasalianza.vtexassets.com/arquivos/ids/201946-800-auto?aspect=true&height=auto&v=639090222678230000&width=800","https://www.bodegasalianza.com/vino-tinto-lealtanza-unico-750-ml-32160/p"],
+"bodegas-faustino-2020-v-reserva-tempranillo-mazuelo-rioja":["https://secretbottleshop.co.uk/cdn/shop/files/a289f781-99dc-464f-8908-fb7edba8166e.jpg?v=1744368145","https://secretbottleshop.co.uk/products/faustino-v-reserva-2018-75cl"],
+"altanza-2020-reserva-tempranillo-rioja":["https://www.elpalaciodehierro.com/on/demandware.static/-/Sites-palacio-master-catalog/default/dw8075a29d/images/12600252/large/12600252_x1.jpg","https://www.elpalaciodehierro.com/altanza-vino-tinto-altanza-reserva-750-ml-12600252.html"],
+"pazo-de-villarei-2023-albarino-albarino-rias-baixas":["https://api-runner.a-ok.app/static/images/aok-UFwh9e1ZlRu0k4n7GNX7ICJriNegv1No2AvE25KR7Q92nLkC9gafQ-nnKJNJ4QAGtDvAmQpsMwyzOJiq2E9_CfdmMq78643i5IViKt2pEkwhqVv-914J6vVVIVj03aVN2OZaVCryYn6KZp1WQERUh_rKQGpaqTks7yWMK8OYNdMDq3RtN4qfQM%3D","https://app.warehouserunner.com/costco/1316270-pazo-de-villarei-albarino-spain-750ml"],
+"bodegas-la-cana-2022-la-cana-albarino-albarino-rias-baixas":["https://www.zachys.com/media/catalog/product/R/i/RiasBaixas-LaCana-700x700.jpg?bg-color=255%2C255%2C255&fit=bounds&height=&quality=100&width=","https://www.zachys.com/wine/rias-baixas-albarino-la-cana-2022-750ml-547803.html"],
+"veiga-naum-2023-albarino-rias-baixas":["https://www.delascosasdelcomer.com/wp-content/uploads/2024/06/veiga-7-1024x768.jpg","https://www.delascosasdelcomer.com/2024/06/22/veiga-naum-albarino-2023-la-fuerza-la-delicadeza/"],
+"rectoral-do-umia-2022-albarino-albarino-rias-baixas":["https://wardmanwines.com/cdn/shop/products/albarino-rectoral-do-umia_3_1400x.png?v=1694800069","https://wardmanwines.com/products/rectoral-do-umia-2022"],
+"vieira-de-plata-2023-albarino-rias-baixas":["https://static.wixstatic.com/media/8d12e6_dc20a3edd2ba4056830703532c5e2b96~mv2.jpg/v1/fill/w_500%2Ch_500%2Cal_c%2Cq_80%2Cenc_avif%2Cquality_auto/8d12e6_dc20a3edd2ba4056830703532c5e2b96~mv2.jpg","https://www.vinamericas.com/product-page/vieira-de-plata-albari%C3%B1o-r%C3%ADas-baixas"],
+"compania-de-vinos-del-atlantico-2022-columna-albarino-albarino-rias-baixas":["https://thevinepost.com/cdn/shop/files/A45A2689-32B3-472E-A053-9F88F571231A.jpg?v=1748622287","https://thevinepost.com/cdn/shop/files/A45A2689-32B3-472E-A053-9F88F571231A.jpg?v=1748622287"],
+"precision-wine-2022-cabernet-sauvignon-napa-valley":["https://res.cloudinary.com/htt8g4cd/image/upload/w_600%2Ch_600%2Cc_pad%2Cf_auto%2Cq_auto%2Ce_sharpen/wp/reviews/labels/wine/435651_06_APR24","https://www.wineenthusiast.com/buying-guide/precision-wine-2022-cabernet-sauvignon-napa-valley/"],
+"twenty-rows-2022-reserve-cabernet-sauvignon-napa-valley":["https://shop.r10s.jp/socalization/cabinet/11384407/imgrc0108940018.jpg","https://item.rakuten.co.jp/socalization/7401675063432/"],
+"precision-wine-2021-cabernet-sauvignon-napa-valley":["https://www.tri-vin.com/Admin/Public/GetImage.ashx?AlternativeImage=%2FFiles%2FImages%2Fmissing_image2.jpg&Crop=5&DoNotUpscale=True&FillCanvas=True&Height=800&Image=%2FFiles%2FImages%2FAssets%2FBottleshots%2FPrecision_CabSauv_PD0955-2023.png&Width=800","https://www.tri-vin.com/products/brands/precision/precision-cabernet-sauvignon-750ml-2023"],
+"technique-2023-pinot-noir-russian-river-valley":"69_APR25","ron-rubin-2022-pinot-noir-russian-river-valley":["https://cdn11.bigcommerce.com/s-t5ovgcn8tc/images/stencil/1280x1280/products/47613/79892/sndtg7blfbgmpi2mm7rh__54409.1751957539.jpg?c=1&imbypass=on","https://abcfws.com/ron-rubin-russian-river-valley-pinot-noir/795555"],
+"mossback-2024-pinot-noir-russian-river-valley":"w_1492688","dna-vineyards-2021-estate-pinot-noir-russian-river-valley":["https://applejack.com/site/images/DNA-Pinot-Noir-750-ml_1.png","https://applejack.com/DNA-Pinot-Noir-750-ml"],
+"interpretation-2024-pinot-noir-russian-river-valley":"w_1468836","valravn-2022-cabernet-sauvignon-sonoma-county":["https://greenegrapewine.com/cdn/shop/products/90316219_600x.jpg?v=1681323466","https://greenegrapewine.com/products/valravn-cabernet-sauvignon-2022"],
+"rodney-strong-2022-cabernet-sauvignon-sonoma-county":"w_1468539","raeburn-2022-cabernet-sauvignon-sonoma-county":["https://images.cdn.retail.brookshires.com/zoom/86fb3910-108b-4ccf-986a-39373e44f8cd.jpeg","https://www.super1foods.com/product/raeburn-cabernet-sauvignon-california-red-wine-750-ml-750-milliliter-id-00851718000536"],
+"ammunition-2020-cabernet-sauvignon-sonoma-county":["https://thebourboncentral.com/cdn/shop/files/ammunition-sonoma-county-cabernet-sauvignon-wine-395058.png?v=1744725550&width=1080","https://thebourboncentral.com/products/ammunition-cabernet-sauvignon-sonoma"],
+"kunde-2019-cabernet-sauvignon-sonoma-county":["https://bevmo.com/cdn/shop/files/9d267ff4-233a-44a2-80ee-0849534a35b7_1731d10e-dd61-46af-b9da-46dd1ef0dda3.png?v=1729062978&width=1946","https://bevmo.com/cdn/shop/files/9d267ff4-233a-44a2-80ee-0849534a35b7_1731d10e-dd61-46af-b9da-46dd1ef0dda3.png?v=1729062978&width=1946"],
+"bloodroot-2022-cabernet-sauvignon-sonoma-county":["https://shop.slopecellars.com/cdn/shop/files/MSW747-BloodrootCabernetNapa22-1_1200x1200.jpg?v=1761604806","https://shop.slopecellars.com/products/bloodroot-cabernet-napa-valley-2022"],
+"valravn-2023-pinot-noir-sonoma-county":["https://internetwines.com/cdn/shop/files/ValravnPN_2025_e0cabe2e-7bfa-4144-aa82-2d9f72a6ed58_grande.jpg?v=1741380850","https://internetwines.com/products/valravn-pinot-noir"],
+"st-francis-2023-pinot-noir-sonoma-county":["https://www.mrdwine.com/cdn/shop/files/St.FrancisPinotNoir2023.png?v=1750150331","https://www.mrdwine.com/products/st-francis-pinot-noir-sonoma-county-usa-2019-copy"],
+"la-follette-2020-los-primeros-pinot-noir-sonoma-county":["https://www.mrdwine.com/cdn/shop/files/LaFollette_LosPrimeros_PinotNoir_California_USA2020.png?v=1708513947","https://www.mrdwine.com/products/la-follette-los-primeros-pinot-noir-california-usa-2020"],
+"ide-2023-alcalde-pinot-noir-sonoma-county":"w_1451048","baus-family-2023-pinot-noir-sonoma-county":["https://www.instacart.com/image-server/1200x1200/www.instacart.com/assets/domains/product-image/file/large_6eeacc78-ecdc-43c4-a943-56c0fc5a6705.jpeg","https://www.instacart.com/products/20726669-baus-family-vineyards-pinot-noir-guild-750-ml"],
+"angels-cowboys-2023-pinot-noir-sonoma-county":"w_1475738","routestock-2022-pinot-noir-sonoma-coast":["https://res.cloudinary.com/htt8g4cd/image/upload/t_500x500/f_auto%2Cq_auto/wx/172069322_2","https://www.wineexpress.com/routestock-2022-pinot-noir-sonoma-coast"],
+"directors-cut-2022-pinot-noir-sonoma-coast":["https://www.tuscany.co.jp/html/upload/save_image/10195298.jpg","https://www.tuscany.co.jp/products/detail/27017"],
+"la-crema-2022-pinot-noir-sonoma-coast":["https://www.bogeysny.com/cdn/shop/files/FullSizeRender_bb86c236-cab7-4840-a329-ccb8efda915e_525x700.heic?v=1744903610","https://www.bogeysny.com/products/la-crema-sonoma-coast-pinot-noir-california-2022"],
+"folie-a-deux-2019-pinot-noir-sonoma-coast":["https://theliquorbarn.com/cdn/shop/files/Folie-A-Deux-Pinot-Noir__28482_grande.jpg?v=1730491285","https://theliquorbarn.com/products/folie-a-deux-pinot-noir"],
+"st-francis-winery-vineyards-2023-old-vines-zinfandel-sonoma-county":["https://www.marketviewliquor.com/mm5/graphics/00000001/STFRANCISZINF.jpg","https://www.marketviewliquor.com/product/wine/st-francis-old-vines-zinfandel-750-ml?srsltid=AfmBOorX4lX99JLXQcT5kC6gF40KF1EQAv-3tm2bwBCFrcLJv3SuYLAz"],
+"alexander-valley-vineyards-2019-sin-zin-zinfandel-sonoma-county":["https://cdn11.bigcommerce.com/s-0ddlsmhg83/images/stencil/836x836/products/8740/8989/alexander-valley-vineyards-sonoma-sin-zin-zinfandel__07700.1754742168.1280.1280__45354.1755243119.jpg?c=1","https://shopwinedirect.com/alexander-valley-vineyards-sonoma-sin-zin-zinfandel-2019.html"],
+"seghesio-2023-zinfandel-sonoma-county":["https://www.woodswholesalewine.com/cdn/shop/products/SeghesioZinSQ.png?v=1641706880","https://www.woodswholesalewine.com/products/2023-seghesio-family-vineyards-zinfandel-sonoma-county-usa-750ml"],
+"valravn-2022-zinfandel-sonoma-county":["https://finewinecellars.us/cdn/shop/files/valravnzin2022.jpg?v=1764977363","https://finewinecellars.us/products/valravn-zinfandel-sonoma-county-2022"],
+"ravenswood-2023-zinfandel-dry-creek-valley":"w_1459403","dancing-sonoma-2023-fresh-take-zinfandel-dry-creek-valley":"w_1459413","dry-creek-vineyard-2021-heritage-vines-zinfandel-sonoma-county":["https://cdn11.bigcommerce.com/s-0ddlsmhg83/images/stencil/836x836/products/8774/9023/dry-creek-vineyard-sonoma-heritage-vines-zinfandel__85529.1754742350.1280.1280__48895.1755243127.jpg?c=1","https://shopwinedirect.com/dry-creek-vineyard-sonoma-heritage-vines-zinfandel-2021.html?srsltid=AfmBOor_LFbhGDE4SOUBrLKgD4qH0sVTCgHaVoxcOl1Dvc-_7qSOhEI4"],
+"dry-creek-vineyard-2020-heritage-vines-zinfandel-sonoma-county":["https://spades.com.mt/cdn/shop/files/Dry_Creek_Vineyard_-_Heritage_Vines_Sonoma_County_California_Zinfandel_75cl_1024x.png?v=1772789019","https://spades.com.mt/products/dry-creek-vineyard-sonoma-county-california-zinfandel-heritage-vines-75cl"],
+"cambria-2024-julias-vineyard-pinot-noir-santa-barbara-county":["https://bottlesfinewine.com/cdn/shop/files/0016_cambria-julias-vineyard-pinot-noir.png?v=1707859820","https://bottlesfinewine.com/products/cambria-pinot-noir"],
+"lucas-lewellen-2023-pinot-noir-santa-barbara-county":["https://specsonline.com/_next/image/?q=75&url=https%3A%2F%2Fcdn.specsonline.com%2Fimages%2Fproducts%2F081493000120.jpg&w=3840","https://specsonline.com/shop/wine/lucas-and-lewellen-pinot-noir-santa-barbara-2010-12/"],
+"lucas-lewellen-2022-pinot-noir-santa-barbara-county":"w_463920","presquile-winery-2023-pinot-noir-santa-barbara-county":["https://www.mrdwine.com/cdn/shop/files/Presqu_ileWineryPinotNoir_SantaBarbaraCounty_USA2022.png?v=1715906734&width=900","https://www.mrdwine.com/products/presquile-winery-pinot-noir-santa-barbara-county-usa-2022"],
+"presquile-2024-pinot-noir-santa-barbara-county":"w_1480570","lucas-lewellen-2021-estate-vineyards-pinot-noir-santa-barbara-county":["https://familywineriesdirect.com/cdn/shop/files/Lucas_and_Lewellen_Pinot_Noir_bottle-image_67a72f1e-e233-4368-89c9-1b5dc78c9165.png?v=1705013774","https://familywineriesdirect.com/products/2021-lucas-lewellen-estate-pinot-noir"],
+"aurelle-2023-pinot-noir-santa-barbara-county":["https://static.wixstatic.com/media/4e5b96_d842144e71754a0786430e3082a9846e~mv2.jpg/v1/fill/w_640%2Ch_500%2Cal_c%2Cq_80%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/4e5b96_d842144e71754a0786430e3082a9846e~mv2.jpg","https://www.aurellewine.com/pinot-noir"],
+"the-paring-2021-pinot-noir-santa-barbara-county":["https://alcornoque.mx/cdn/shop/products/the-paring-pinot-noir.jpg?v=1637382158","https://alcornoque.mx/products/the-paring-pinot-noir-750ml"],
+"daou-2020-pinot-noir-santa-barbara-county":["https://res.cloudinary.com/htt8g4cd/image/upload/w_600%2Ch_600%2Cc_pad%2Cf_auto%2Cq_auto%2Ce_sharpen/wp/reviews/labels/wine/404850_100BE_NOV22","https://www.wineenthusiast.com/buying-guide/daou-2020-pinot-noir-santa-barbara-county/"],
+"donati-family-vineyard-2023-cabernet-sauvignon-paso-robles":["https://finchfinewines.com/cdn/shop/files/122310.jpg?v=1747841899","https://finchfinewines.com/cdn/shop/files/122310.jpg?v=1747841899"],
+"maddalena-wines-2023-cabernet-sauvignon-paso-robles":"w_1471726","textbook-2023-cabernet-sauvignon-paso-robles":"w_1472863","smith-hook-2023-reserve-cabernet-sauvignon-paso-robles":"w_1467676","fossil-point-2023-cabernet-sauvignon-paso-robles":"w_1474813","cass-2023-cab-cabernet-sauvignon-paso-robles-geneseo-district":["https://bevmo.com/cdn/shop/files/a6425537-d3e2-4c90-8890-d92e64afcbda_0fd381c9-a593-4514-b4e8-cf484e4a87e7.png?v=1729061071","https://bevmo.com/cdn/shop/files/a6425537-d3e2-4c90-8890-d92e64afcbda_0fd381c9-a593-4514-b4e8-cf484e4a87e7.png?v=1729061071"],
+"la-crema-2023-pinot-noir-willamette-valley":["https://i5.walmartimages.com/seo/La-Crema-Willamette-Valley-Pinot-Noir-Red-Wine-750-ml-Glass-Bottle-13-6-ABV_27717850-c213-4e93-afa5-1bbd51ba2433.e0f1f240105a4a7f109bfc12c995fed5.jpeg","https://www.walmart.com/ip/541274727"],
+"ken-wright-2023-pinot-noir-willamette-valley":["https://cdn11.bigcommerce.com/s-vwdff65dat/images/stencil/1280x1280/products/16455/4765/Ken-Wright-Willamette-Pinot-Noir__94273.1726248486.1280.1280__05732.1729363316.jpg?c=1","https://westgatewinestore.com/2023-ken-wright-willamette-pinot-noir"],
+"chateau-ste-michelle-2022-indian-wells-merlot-columbia-valley":["https://wineonsale.com/cdn/shop/products/ProductsChateauSte.MichelleIndianWellsMerlot2019_600x600_crop_center.jpg?v=1702766653","https://wineonsale.com/products/chateau-ste-michelle-indian-wells-merlot-750-ml"],
+"novelty-hill-2022-merlot-columbia-valley":["https://www.winetodeliver.com/cdn/shop/products/NoveltyHillMerlotColumbiaValley2019-750ml.jpg?v=1695312588","https://www.winetodeliver.com/cdn/shop/products/NoveltyHillMerlotColumbiaValley2019-750ml.jpg?v=1695312588"],
+"boomtown-2021-merlot-columbia-valley-wa":["https://cdn.shoplightspeed.com/shops/607076/files/71947663/image.jpg","https://www.thewinecountry.com/boomtown-by-dusted-valley-2022-merlot-columbia-val.html"],
+"intrinsic-2019-cabernet-sauvignon-columbia-valley-wa":["https://costcowineblog.com/wp-content/uploads/2023/10/IMG_9697.jpg","https://costcowineblog.com/2019-intrinsic-cabernet-sauvignon/"],
+"m100-2022-cabernet-sauvignon-columbia-valley-wa":["https://basecampwine.com/cdn/shop/files/BottleShots3-86-30.png?v=1754059122&width=1080","https://basecampwine.com/products/2017-m100-red"],
+"requiem-2024-cabernet-sauvignon-columbia-valley-wa":["https://wineanthology.com/images/thumbs/0019868_requiem-cabernet-sauvignon-2023_600.gif","https://wineanthology.com/29778-requiem-cabernet-sauvignon-2023"],
+"boomtown-by-dusted-valley-2022-cabernet-sauvignon-columbia-valley-wa":["https://www.bswliquor.com/cdn/shop/files/BoomtownbyDustedValleyCabernetSauvignon2.jpg?v=1775167492&width=2100","https://www.bswliquor.com/cdn/shop/files/BoomtownbyDustedValleyCabernetSauvignon2.jpg?v=1775167492&width=2100"],
+"substance-2022-cs-cabernet-sauvignon-columbia-valley-wa":"w_1489497","greenwing-2022-cabernet-sauvignon-columbia-valley-wa":["https://alcornoque.mx/cdn/shop/files/vino-tinto-greenwing-cabernet-sauvignon-columbia-valley.jpg?v=1767558040","https://alcornoque.mx/products/greenwing-cabernet-sauvignon-750ml"],
+"city-limits-2021-detour-red-merlot-cabernet-sauvignon-columbia-valley-wa":["https://d2lnr5mha7bycj.cloudfront.net/product-image/file/large_a13dea5e-6062-447a-a8d8-fd6f26a6c7d3.jpg","https://delivery.pccmarkets.com/store/pcc-community-markets/products/20250679-city-limits-wine-detour-red-750-ml"],
+"https://costcowineblog.com/2021-collina-san-ponzio-barolo":["https://www.liquorcave.com/cdn/shop/files/CollinaSanPonzioBarolo.jpg?v=1724256259","https://www.liquorcave.com/cdn/shop/files/CollinaSanPonzioBarolo.jpg?v=1724256259"],
+"https://costcowineblog.com/2019-aresca-costareto-barolo":["https://132809918.cdn6.editmysite.com/uploads/1/3/2/8/132809918/HA6WEJE2BWD4UZRWGHWGRDSC.jpeg?optimize=medium&width=2400","https://www.winewithtesh.com/product/aresca/472"],
+"https://costcowineblog.com/2019-cascina-boschetti-gomba-barolo":["https://images.alko.fi/images/cs_srgb%2Cf_auto%2Ct_medium/cdn/900612/cascina-boschetti-gomba-barolo-2019.jpg","https://www.alko.fi/en/products/900612/Cascina-Boschetti-Gomba-Barolo-2019/"],
+"https://costcowineblog.com/2021-kirkland-signature-barolo":["https://api-runner.a-ok.app/static/images/aok3rYBKCJ03iOM7_gvptFdm3bWdTqLH2WQKWq58TmZnkpOyUWTM3qnOGI3FhQvYRAiMUqO03dKIdv7W4yXAb0jKOf_TtzujTQkVEvsGMkXdgqmt3f_-JnGjN_GhEx_L0rTkvFFGzSziSugFlw1usmQuq0n-muWXe6BK7CWEnPYU4czJYdzhA%3D%3D","https://app.warehouserunner.com/costco/1355183-kirkland-signature-barolo-docg-ii-italy-750ml"],
+"torres-2021-altos-ibericos-crianza-red-blend-rioja":["https://www.thewinecollective.com.au/cdn/shop/files/ITM595757-2021-torres-altos-ibericos-crianza.webp?v=1770328602","https://www.thewinecollective.com.au/products/2021-torres-altos-ibericos-crianza-6-pack"],
+"la-crema-2023-pinot-noir-sonoma-coast":["https://img.shoplineapp.com/media/image_clips/69425611621dfd5c56616aa6/original.png?1765955089=&owner_id=57cd2772617069114cbd0400","https://www.rngwine.com/products/la-crema-sonoma-coast-pinot-noir-2023"],
+"https://www.woodswholesalewine.com/products/2022-cvne-bela-roble-ribera-del-duero-spain-750ml":["https://www.noblegrape.co.uk/pub/media/catalog/product/cache/a37316325971847277d8aca8e7a8ef0a/S/P/SPRDRBERO22B_0.png","https://www.noblegrape.co.uk/bela-2022-ribera-del-duero-roble-sprdrbero22b"],
+"prati-2023-cabernet-sauvignon-sonoma-county":"w_1478176","kono-2024-sauvignon-blanc-marlborough":["https://images.squarespace-cdn.com/content/v1/62538dca2d7a7400e09fb9fb/29ec25a3-6a60-4ab5-9475-206419d527ee/Kono%2BWines%2BMarlborough%2BSauvignon%2BBlanc%2B-%2Bnew%2Blabel%2Bold%2Bcap%2B-%2BNV%2Bpng%2B%281%29.png","https://www.konowines.co.nz/our-future"],
+"https://www.woodswholesalewine.com/products/2023-maison-lenvoye-pinot-noir-willamette-valley-usa-750ml":["https://www.mrdwine.com/cdn/shop/files/MaisonL_EnvoyePinotNoir2023.png?v=1743064332&width=1080","https://www.mrdwine.com/products/maison-lenvoye-pinot-noir-willamette-valley-usa-2023-case-6x750ml"],
+"el-coto-2022-crianza-tempranillo-rioja":"w_1490583","louis-jadot-2023-beaujolais-villages":"w_1492221","barnard-griffin-2023-merlot-columbia-valley":"w_1486564","campo-viejo-2020-reserva-tempranillo-mazuelo-graciano-rioja":"w_1488489"}
+const publicRatings={"2021 Torres Altos Ibéricos Crianza":{"w":["89","2","https://www.wine-searcher.com/find/torres%2Balto%2Biberico%2Bcrianza%2Bdoca%2Brioja%2Bspain/2021"],
+"v":["4.0","1606","https://www.vivino.com/en/altos-ibericos-crianza/w/1759011?year=2021"],
+"n":"Raspberry, rose and a smoky finish"},"2023 La Crema Sonoma Coast":{"v":["4.0","1418","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2023"],
+"n":"Cherry, plum and a touch of orange"},"2023 Prati by Louis M. Martini":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bm%2Bmartini%2Bprati%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"]},"2024 Kono Sauvignon Blanc":{"v":["3.9","414","https://www.vivino.com/en/kono-sauvignon-blanc/w/1142645?year=2024"],
+"n":"Gooseberry and bright tropical citrus"},"2022 El Coto Crianza":{"v":["3.8","2070","https://www.vivino.com/en/el-coto-crianza/w/8619?year=2022"],
+"n":"Cherry with a vanilla edge"},"2023 Louis Jadot Beaujolais-Villages":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance/2023"]},"2021 True Myth Cabernet Sauvignon":{"v":["3.8","78","https://www.vivino.com/en/true-myth-cabernet-sauvignon/w/2497135?year=2021"],
+"n":"Cassis, dark berries and cedar"},"2023 Barnard Griffin Merlot":{"v":["3.9","27","https://www.vivino.com/en/barnard-griffin-winery-merlot/w/10572?year=2023"],
+"n":"Cherry, orange and dark chocolate"},"2022 Cafaggio Single Estate":{"v":["3.8","240","https://www.vivino.com/en/cafaggio-single-estate-chianti-classico-basilica-cafaggio/w/1983514?year=2022"],
+"n":"Black cherry and warm baking spices"},"2023 Barton & Guestier Terre d’Aubuis":{"v":["3.6","25","https://www.vivino.com/en/barton-guestier-terre-d-aubuis-touraine-sauvignon-blanc/w/12558962?year=2023"]},"2020 Campo Viejo Reserva":{"v":["3.8","1382","https://www.vivino.com/en/campo-viejo-reserva/w/1163217?year=2020"],
+"n":"Ripe plum and cherry"},"2023 Alamos Malbec":{"v":["3.8","6136","https://www.vivino.com/en/alamos-malbec/w/1879?year=2023"],
+"w":["88","3","https://www.wine-searcher.com/find/catena%2Balamos%2Bmalbec%2Bmendoza%2Bargentina/2023"],
+"n":"Black cherry with floral aromas"},"2021 La Universal Dido Red Red (Montsant)":{"v":["4.0","1127","https://www.vivino.com/en/venus-la-universal-dido-tinto/w/96855?year=2021"],
+"n":"Red berries and toasted oak"},"2023 Interpretation Cabernet Sauvignon (Sonoma County)":{"v":["3.9","45","https://www.vivino.com/en/interpretation-cabernet-sauvignon/w/13689476?year=2023"]},"2024 Jules Taylor Sauvignon Blanc (Marlborough)":{"v":["4.1","371","https://www.vivino.com/en/jules-taylor-sauvignon-blanc/w/1197292?year=2024"],
+"n":"Pink grapefruit and lemongrass"},"2024 Nautilus Estate Sauvignon Blanc (Marlborough)":{"v":["4.1","347","https://www.vivino.com/en/nautilus-estate-sauvignon-blanc/w/86751?year=2024"],
+"n":"Lime, elderflower and fresh herbs"},"2024 Whitehaven Sauvignon Blanc (Marlborough)":{"v":["4.0","1530","https://www.vivino.com/en/whitehaven-sauvignon-blanc/w/99603?year=2024"],
+"n":"Grapefruit with a flinty edge"},"2024 Spy Valley Wines Sauvignon Blanc (Marlborough)":{"v":["4.0","232","https://www.vivino.com/en/spy-valley-sauvignon-blanc/w/80650?year=2024"],
+"n":"Tropical fruit and a silky texture"}}
+function labelInfo(w){
+ if(!w.review)return
+ const id=w.review.replace('https://www.wineenthusiast.com/buying-guide/','').replace(/\/$/,'')
+ const entry=labelArt[id]
+ if(!entry)return
+ if(typeof entry==='string')return ['https://res.cloudinary.com/htt8g4cd/image/upload/w_600,h_600,c_pad,f_auto,q_auto,e_sharpen/wp/reviews/labels/wine/'+entry,w.review]
+ return entry
+}
+const escapeHTML=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+function labelButton(w){
+ const info=labelInfo(w)
+ if(!info)return ''
+ return `<button class="label-shot" data-photo="${reviewPool.indexOf(w)}" aria-label="Enlarge label for ${w.year} ${escapeHTML(w.name)}"><img referrerpolicy="no-referrer" src="${escapeHTML(info[0])}" alt="" decoding="async"></button>`
+}
+document.addEventListener('error',e=>{
+ if(e.target.matches?.('.label-shot img'))e.target.parentElement.remove()
+},true)
+function enlarge(w){
+ const [url,source]=labelInfo(w)
+ $('labelTitle').textContent=w.year+' '+w.name
+ $('labelImage').src=url
+ $('labelImage').alt='Label for '+w.name
+ $('labelSource').href=source
+ $('labelSource').textContent='Image from '+new URL(source).hostname.replace(/^www\./,'')+' ↗'
+ $('photo').showModal()
+}
+$('photo').onclick=e=>{if(e.target===$('photo')||e.target===$('backToWines'))$('photo').close()}
+function opinions(w){
+ const year=w.year||w.id.slice(-4),title=year+' '+w.name
+ const {w:critic,v:crowd,n:note}=publicRatings[title]||{}
+ const name=w.name==='La Crema Sonoma Coast'?w.name+' Pinot Noir':w.name
+ const query=encodeURIComponent(year+' '+name.replace(/[()]/g,''))
+ const badge=[crowd&&crowd[0]+'/5 Vivino',critic&&critic[0]+'/100 Wine-Searcher'].filter(Boolean).join(' · ')
+ return `<details class="opinions"><summary>${badge||'Compare ratings'}</summary>
+ ${crowd?link(crowd[2],'Vivino · '+crowd[0]+'/5 ('+crowd[1]+' ratings)'):link('https://www.vivino.com/search/wines?q='+query,'Search Vivino')}
+ ${note?'<div>Vivino profile · '+note+'</div>':''}
+ ${critic?link(critic[2],'Wine-Searcher · '+critic[0]+'/100 ('+critic[1]+' critics)'):link(ws+'find/'+(w.search||encodeURIComponent(normalize(name).replace(/ /g,'+')))+'/'+year,'Search Wine-Searcher')}
+ ${link('https://www.cellartracker.com/list.asp?Table=List&szSearch='+query,'CellarTracker notes')}
+ <div class="note">${badge?'Dec 2026 snapshot. ':''}Check the vintage on each site.</div></details>`
+}
+// This index includes priced Michigan leads without a critic score as well.
+const scanPool=[...reviewPool,...bottles.filter(b=>!b.points&&inBudget(b.price)).map(b=>({...b,year:+b.id.slice(-4),key:b.id})),...skips.map(b=>({...b,skip:true,year:+b.id.slice(-4),key:b.id}))]
+const generic=new Set(('the les des del las con los doc doca blanc red white tinto wine wines vino reserve reserva crianza gran roble rioja rhone bodega bodegas maison domaine chateau family winery cellars vineyards vineyard estate estates valley napa sonoma county coast central california oregon washington paso robles classico chianti merlot rioja tempranillo garnacha grenache pinot noir cabernet sauvignon syrah blend france spain malbec shiraz gamay riesling albarino sangiovese barolo grand cru selection single village villages cote cotes organic appellation original old vines ribera duero rouge grand brut france bordeaux riesling carmenere sauv limited special cuvee vintage sauvignon willamette marlborough milliliters alcohol product usa').split(' '))
+const wordsOf=s=>normalize(s).split(' ').filter(v=>v.length>=3&&!generic.has(v)&&!/^\d+$/.test(v))
+const identifiers=scanPool.map(w=>[...new Set(wordsOf(w.name.split(' (')[0]))])
+function near(a,b){
+ if(a===b)return true
+ if(Math.min(a.length,b.length)<6||Math.abs(a.length-b.length)>1)return false
+ if(a.length>b.length)return near(b,a)
+ let i=0,j=0,n=0
+ while(i<a.length&&j<b.length){
+  if(a[i]===b[j]){i++;j++}
+  else{if(++n>1)return false;if(a.length===b.length)i++;j++}
+ }
+ return n+b.length-j<=1
+}
+function shelfMatches(text){
+ const body=normalize(text.slice(0,12000)),tokens=[...new Set(wordsOf(body))]
+ const years=[...new Set(body.match(/\b20[0-3]\d\b/g)||[])]
+ const hits=[]
+ scanPool.forEach((w,i)=>{
+  const keys=identifiers[i]
+  if(!keys.length)return
+  const hit=keys.filter(k=>tokens.includes(k))
+  const extra=keys.filter(k=>k.length>=6&&!hit.includes(k)&&tokens.some(v=>near(k,v)))
+  const n=hit.length+extra.length
+  const strong=hit.some(k=>k.length>=5&&identifiers.filter(arr=>arr.includes(k)).length<=4)
+  if(n<2&&!strong&&!(keys.length===1&&hit[0]?.length>=4)&&!(keys.length===1&&extra[0]?.length>=7))return
+  const full=n===keys.length||w.name==='Torres Altos Ibéricos Crianza'&&hit.includes('altos')&&hit.includes('ibericos')
+  const year=years.includes(''+w.year)
+  if(w.name.startsWith('La Crema')&&body.includes('sonoma')&&!body.includes('willamette')&&w.name.includes('Willamette'))return
+  if(w.name.startsWith('La Crema')&&body.includes('willamette')&&!body.includes('sonoma')&&!w.name.includes('Willamette'))return
+  const flavor=normalize(w.name+' '+(find(w.key)?.grapes||'')).split(' ').filter(v=>['pinot','noir','merlot','sauvignon','cabernet','crianza','reserva','roble','blanc'].includes(v)&&body.split(' ').includes(v))
+  hits.push({w,hit,extra,full,year,score:hit.length*5+extra.length*2+Number(full)*2+Number(year)*3+new Set(flavor).size})
+ })
+ hits.sort((a,b)=>b.score-a.score||Number(!!b.w.skip)-Number(!!a.w.skip)||(b.w.points||0)-(a.w.points||0))
+ const identity=w=>w.name.startsWith('La Crema')?'crema '+w.key.split('-')[0]:normalize(w.name)
+ const options=hits.filter((h,i)=>hits.findIndex(x=>identity(x.w)===identity(h.w)&&x.w.skip===h.w.skip)===i&&!hits.some(x=>!h.full&&x.hit.length>h.hit.length&&h.hit.length&&h.hit.every(t=>x.hit.includes(t))))
+ return options.slice(0,12).map(h=>({...h,years,aligned:h.year&&years.length===1&&options.length===1&&h.full&&!h.extra.length}))
+}
+function shelfResults(){
+ const hits=shelfMatches($('readout').value)
+ $('matchList').innerHTML=hits.length?`<h3>Possible matches (${hits.length})</h3><p class="note">Check the exact label, grape and year together. Prices and points below are from the guide.</p>`+hits.map(({w,aligned,year,years,full,extra,hit})=>{
+  const caution=!full||extra.length?'Partial name · ':'' 
+  const detail=aligned?'Name and year spotted':year?'Year visible · check which bottle':years.length?'Different year · check label':'Check the vintage'
+  return `<article class="match ${w.skip?'danger':''}">${labelButton(w)}<div class="eyebrow">${w.skip?'Skip list · ':''}${caution}${detail}</div>
+  <strong>${w.year} ${w.name}</strong><div class="note">${find(w.key)?.region||''} · ${w.price?'$'+w.price.toFixed(2)+' · ':''}${w.points?w.points+' bottle pts':'Michigan pick'}</div>
+  <div class="note">Name clues · ${escapeHTML(hit.concat(extra.map(x=>'≈ '+x)).join(', '))}</div>
+  <div>${w.skip?link(w.link,'Read the review'):opinions(w)}<button class="outline" data-open="${w.key}">View ${w.year} vintage</button></div></article>`
+ }).join(''):'<p>No clear match in this guide. Try a closer crop or correct the text below. A missed label can still be on the shelf.</p>'
+ $('correction').open=!hits.length
+}
+let currentScan=0,reader,ocrScript
+function stopReading(){
+ currentScan++
+ if(reader){reader.terminate();reader=null}
+}
+function loadOCR(){
+ if(window.Tesseract)return Promise.resolve()
+ if(!ocrScript)ocrScript=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'
+  script.onload=resolve
+  script.onerror=()=>{ocrScript=null;script.remove();reject(Error('Load failed'))}
+  document.head.append(script)
+ })
+ return ocrScript
+}
+async function readShelf(file){
+ stopReading()
+ const ticket=currentScan
+ const live=()=>ticket===currentScan&&$('shelf')?.isConnected
+ const canvas=$('preview'),ctx=canvas.getContext('2d',{alpha:false})
+ const status=s=>{if(live())$('progress').textContent=s}
+ let url,worker,watch
+ $('matchList').innerHTML=''
+ $('readout').value=''
+ $('correction').open=false
+ canvas.hidden=true
+ $('remove').hidden=false
+ status('Opening photo…')
+ try{
+  if(file){
+   url=URL.createObjectURL(file)
+   const img=new Image()
+   img.src=url
+   await img.decode()
+   if(!live())return
+   const scale=Math.min(2400/Math.max(img.naturalWidth,img.naturalHeight),2)
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale))
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+   ctx.drawImage(img,0,0,canvas.width,canvas.height)
+   img.removeAttribute('src')
+  }else{
+   canvas.width=1320;canvas.height=510
+   ctx.fillStyle='#d2ac81';ctx.fillRect(0,0,1320,510)
+   ;[['ALTOS IBERICOS','CRIANZA','2021'],['LA CREMA','SONOMA COAST','PINOT NOIR 2023'],['KONO','SAUVIGNON BLANC','2024']].forEach((lines,i)=>{
+    const x=220+440*i
+    ctx.fillStyle='#192f20';ctx.fillRect(x-190,0,380,490)
+    ctx.fillStyle='#fff7df';ctx.fillRect(x-176,80,352,330)
+    ctx.textAlign='center';ctx.fillStyle='#321524'
+    lines.forEach((v,j)=>{ctx.font=j?'bold 29px Arial':'bold 37px Georgia';ctx.fillText(v,x,185+74*j,325)})
+   })
+  }
+  canvas.hidden=false
+  status('Loading the label reader…')
+  watch=setTimeout(()=>{if(live()){status('The reader timed out. Try a closer photo or paste iPhone Live Text below.');$('correction').open=true;stopReading()}},65000)
+  await loadOCR()
+  if(!live())return
+  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')status('Reading labels · '+Math.round(m.progress*100)+'%')}})
+  if(!live()){worker.terminate();return}
+  reader=worker
+  await worker.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:'200'})
+  const {data}=await worker.recognize(canvas)
+  if(!live())return
+  $('readout').value=data.text.trim()
+  status((file?'Photo':'Sample')+' checked against '+scanPool.length+' guide entries.')
+  shelfResults()
+ }catch(e){
+  if(live()){
+   status(canvas.hidden?'Couldn’t open that photo. Try a JPEG or screenshot.':'Couldn’t load or run the reader. Check your connection or paste iPhone Live Text below.')
+   $('correction').open=true
+  }
+ }finally{
+  clearTimeout(watch)
+  if(url)URL.revokeObjectURL(url)
+  if(worker&&reader===worker){worker.terminate();reader=null}
+ }
+}
+function shelfDialog(){
+ stopReading()
+ show(`<div id="shelf"><div class="eyebrow">In the shop</div><h2 id="dialogTitle">Scan a shelf</h2>
+ <p>Frame two to four bottles straight on, with the names and years in focus. Scan the whole $12–$29 guide and skip list.</p>
+ <label class="primary">${icon('camera')} Choose a photo<input type="file" class="shelf-file" id="shelfFile" accept="image/*,.heic,.heif"></label>
+ <button class="sample" id="sample">Try a sample shelf</button>
+ <canvas id="preview" hidden></canvas><button hidden id="remove" class="clearphoto">Clear photo</button>
+ <div id="progress" role="status"></div><div id="matchList"></div>
+ <details id="correction"><summary>Check or paste label text</summary>
+ <p class="note">On iPhone, open Photos, select text with Live Text and paste it here. Include the year if you can read it.</p>
+ <textarea rows="4" id="readout" aria-label="Label text" placeholder="2021 Altos Ibéricos Crianza"></textarea><button class="outline" id="rematch">Check text</button></details>
+ <p class="note">Text recognition runs on your device. The photo stays here. Internet is needed to load the reader and reference labels.</p></div>`)
+ $('shelfFile').onchange=e=>{const f=e.target.files[0];if(f)readShelf(f);e.target.value=''}
+ $('sample').onclick=()=>readShelf(null)
+ $('rematch').onclick=()=>{stopReading();$('progress').textContent='Checking your edits';shelfResults();$('progress').textContent='Text checked'}
+ $('remove').onclick=shelfDialog
+}
+$('scan').onclick=shelfDialog
+$('modal').onclose=()=>{stopReading();if($('shelf'))$('content').innerHTML=''}
+
+function bottleRow(w,index,showRegion){
  const local=w.store?link(w.link,w.store):w.review.includes('regalwine')?link('https://vinoalert.com/wine/vignerons-de-buxy/mercurey/2022/','Price source'):''
- return `<li class="bottle"><span class="rank">${index+1}</span><div>
- <div class="bottle-meta"><b>${w.year}</b> · ${w.points} bottle pts</div>
+ return `<li class="bottle"><span class="rank">${index+1}</span>${labelButton(w)}<div>
+ <div class="bottle-meta"><b>${w.year}</b> · ${w.points} bottle pts${showRegion?` · ${find(w.key).region}`:''}</div>
  <strong>${w.name}</strong>
- <div class="evidence">${link(w.review,w.critic)}${local?' · '+local:''}</div>
+ <div class="evidence">${link(w.review,w.critic)}${local?' · '+local:''}</div>${opinions(w)}
  </div><b class="cost">$${w.price.toFixed(2)}</b></li>`
 }
-function topWines(key){
- const r=find(key), list=ranked(r)
+function topWines(key,ranking='score'){
+ const r=find(key), list=ranked(r,ranking),value=ranking==='value'
  const exact=list.filter(w=>!r||w.year===r.year), others=list.slice(exact.length)
  const band=filters.price||'$12–$29'
  const back=r?`<button class="return" data-open="${key}">‹ Back to ${r.year}</button>`:'<button class="return" data-dismiss="true">‹ Back to results</button>'
- const sub=r?r.grapes:'Current results'
- const heading=r?r.region:'Top wines'
- const section=(title,wines,offset)=>`<h3 class="group-title">${title}</h3><ol class="wine-list">${wines.map((w,i)=>bottleRow(w,offset+i)).join('')}</ol>`
+ const sub=r?r.grapes:mode==='hunt'?'All reviewed bottles':mode==='saved'?'Your saved vintages':'Current results'
+ const heading=r?r.region:value?'Best Bang for Your Buck':'Top wines'
+ const choices=`<div role="group" aria-label="Bottle ranking" class="ranking-choice">
+ <button data-top="${key}" data-ranking="score" aria-pressed="${!value}">Highest rated</button>
+ <button data-top="${key}" data-ranking="value" aria-pressed="${value}">Best value</button>
+ </div><p class="rank-rule">${value?'One extra bottle point is worth $4. Lower prices win ties.':'Higher bottle scores come first. Lower prices win ties.'}</p>`
+ const section=(title,wines,offset)=>`<h3 class="group-title">${title}</h3><ol class="wine-list">${wines.map((w,i)=>bottleRow(w,offset+i,!r)).join('')}</ol>`
  const missing=r&&!exact.length?`<p class="note">No reviewed ${r.year} bottles match this range${filters.store?' and store filter':''}.</p>`:''
- show(`${back}<div class="eyebrow">Top wines · ${band}</div><h2 id="dialogTitle">${heading}</h2>
- <div class="grape ${r?.white?'white':''}">${sub}</div>
+ show(`${back}<div class="eyebrow">${r&&value?'Best value':'Top five'} · ${band}</div><h2 id="dialogTitle">${heading}</h2>
+ ${r?vines(r):`<div class="note">${sub}</div>`}
+ ${choices}
  ${exact.length?section(r?r.year+' vintage':'Best matches',exact,0):missing}
  ${others.length?section('Other vintages',others,exact.length):''}
  ${list.length<5?`<p class="note">Found ${list.length} of 5 matching reviews in this guide. Try a wider filter for more choices.</p>`:''}
- <p class="note">${r?'Selected year first, then other years in this category. ':''}Ranked by bottle score, with lower prices breaking ties. Prices come from reviews or linked stores. Confirm the year, price and stock before buying.</p>
+ <p class="note">${r?'Selected year first, then other years in this category. ':''}Tap a label to enlarge it. Label years can differ. Prices come from reviews or linked stores. Confirm the year, price and stock before buying.</p>
  ${r?`<button class="outline" data-open="${key}">Back to ${r.year} ${r.region}</button>`:''}`)
 }
 const all=regions.flatMap(r=>r.scores.map((score,index)=>{
@@ -813,7 +1272,9 @@ function render(){
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode))
  $('title').textContent=({hunt:'$12–$29 picks',skip:'Bottles to skip',all:'Vintage guide',saved:'Saved vintages'})[mode]
  $('results').textContent=({hunt:'5 reds · 1 white',skip:list.reduce((sum,r)=>sum+r.warnings.length,0)+' bottle reviews',all:list.length+' vintage'+(list.length===1?'':'s'),saved:list.length+' saved here'})[mode]
- $('compilation').hidden=mode!=='all'||!list.length||(!nf&&!$('search').value.trim())||!ranked().length
+ const canRank=mode!=='skip'&&list.some(v=>candidates(v).length)
+ $('bestValue').hidden=!canRank
+ $('compilation').hidden=mode!=='all'||(!nf&&!$('search').value.trim())||!canRank
  $('cards').innerHTML=list.slice(0,limit).map(card).join('')||`<div class="empty"><h3>${mode==='saved'&&!saved.size?'Start a shopping list':'No matches here'}</h3><p>${mode==='saved'&&!saved.size?'Tap the bookmark on any vintage to keep it on this device.':mode==='skip'?'No matching warning in this small set of reviews. An unlisted bottle is still worth checking.':'Try a broader search. The guide covers selected 2019–2024 vintages. Price filters require a recorded bottle price.'}</p><button class="outline" data-mode="all">Browse all vintages</button></div>`
  $('more').innerHTML=list.length>limit?`<button class="outline" data-action="more">Show ${Math.min(12,list.length-limit)} more</button>`:mode==='hunt'?'<button class="outline" data-action="listed">All Michigan picks <i>'+icon('arrow')+'</i></button>':''
 }
@@ -838,7 +1299,7 @@ function details(key){
  const option=related.find(x=>x.b&&matchesStore(x.b,filters.store)&&inBudget(x.b.price,filters.price))
  const shop=b?`<hr><div class="eyebrow">Michigan shelf pick</div><h3>${b.name}</h3>
  ${b.points?`<div class="note">${link(b.review,b.points+' bottle pts · '+b.critic)}</div>`:''}
- <p>${b.note}</p><div class="links">${link(b.link,b.store+' · $'+b.price.toFixed(2))}${link(ws+'find/'+b.search+'/'+r.year,'Check '+r.year+' on Wine-Searcher')}</div>
+ <p>${b.note}</p>${opinions(b)}<div class="links">${link(b.link,b.store+' · $'+b.price.toFixed(2))}${link(ws+'find/'+b.search+'/'+r.year,'Check '+r.year+' on Wine-Searcher')}</div>
  <p class="note">${b.store.includes('Woods')?'The listing names this vintage.':'The store lists this label. Confirm the year on the bottle.'} Price snapshot only. Confirm stock before heading out.</p>`:
  `<hr><p>No matching Michigan listing for this vintage. Check reviewed wines above or search for a local price.</p>${option?`<button class="outline" data-open="${option.key}">See the ${option.year} pick</button>`:''}<div class="links">${link(ws+'find/'+normalize(r.region+' '+r.grapes.split(',')[0]+' '+r.country).replaceAll(' ','%2B')+'/'+r.year,'Search Wine-Searcher for '+r.year)}</div>`
  show(heading+`<p class="note">${rating}</p>`+`<button class="top-five" data-top="${key}"><i>${icon('star')}</i>Show 5 top wines in this category</button>`+warning+`<p>${note}${r.tip}</p>`+years+shop+`<button class="primary" data-save="${key}"><i>${icon('bookmark')}</i>${saved.has(key)?'Remove from saved':'Save this vintage'}</button>`)
@@ -863,6 +1324,7 @@ function help(){
  <p>${link(chart,'Wine Enthusiast’s 2026 chart')} covers the ratings shown here. The guide selects 2019–2024 vintages. Rioja 2023 uses ${link(consejo,'the council’s Very Good rating')} (VG) and sorts after numeric scores.</p>
  <h3>Match the bottle</h3><p>Top picks favor Spanish, French and California reds, plus a crisp white, at $12–$29. Open a vintage and tap Show 5 top wines to compare reviewed bottles from that region and style. Search checks the entire guide. Use the skip list for selected bottles rated 84 or below by Wine Enthusiast. A missing review doesn’t tell you how a bottle tastes.</p>
  <p>Prices are examples from retailer pages checked December 2026. Check the label, store and year. External links need internet access.</p>
+ <h3>Best Bang for Your Buck</h3><p>Best value treats each extra bottle point as worth $4. A 92-point bottle at $15 outranks a 93-point bottle at $25. Switch to Highest rated to compare scores alone. The home shortcut checks the full guide. Filtering narrows the list, and opening a vintage puts that year first.</p>
  <h3>Take it with you</h3><p>Saved vintages live in this browser on this device. For quick access on iPhone, open in Safari and choose Share → Add to Home Screen. Visit once online before going offline.</p>
  <div class="links">${link(ws+'vintage-chart','Explore Wine-Searcher’s chart')}</div>`)
 }
@@ -883,10 +1345,16 @@ $('home').onclick=()=>{reset('hunt');render()}
 $('saved').onclick=()=>{reset(mode==='saved'?'hunt':'saved');render()}
 document.addEventListener('click',e=>{
  const el=e.target.closest('button')
+ if(el?.dataset.photo){enlarge(reviewPool[+el.dataset.photo]);return}
  if(!el)return
  const {open,save,mode:next,unset,action}=el.dataset
  if(open){details(open);return}
- if(el.dataset.top){topWines(el.dataset.top);return}
+ if(el.dataset.top){
+  const switching=el.closest('.ranking-choice')
+  topWines(el.dataset.top,el.dataset.ranking)
+  if(switching)$('content').querySelector('.ranking-choice [aria-pressed=true]').focus({preventScroll:true})
+  return
+ }
  if(el.dataset.dismiss){$('modal').close();return}
  if(save){
   const removed=saved.delete(save)
