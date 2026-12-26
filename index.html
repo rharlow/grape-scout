@@ -223,7 +223,7 @@ body:has(dialog[open]){overflow:hidden}
 #shelf .outline{margin-top:9px}
 #shelf .match{margin:12px 0;padding:14px;background:#fff3d8;border-radius:15px}
 #shelf .match strong{font:700 19px/1.25 var(--serif)}
-#shelf .match .label-shot{float:right;width:62px;margin-left:6px}
+#shelf .read-label{background:var(--white);padding:10px;border-radius:9px;border-left:3px solid var(--wine);font-size:14px;line-height:1.45;margin:8px 0 12px;overflow-wrap:anywhere;max-height:7em;overflow:auto}
 #shelf .match .note{margin-top:6px}
 #shelf .match>div:last-child{clear:both}
 #shelf .danger{background:#ffe2e2}
@@ -1040,6 +1040,8 @@ const scanPool=[...reviewPool,...bottles.filter(b=>!b.points&&inBudget(b.price))
 const generic=new Set(('the les des del las con los doc doca blanc red white tinto wine wines vino reserve reserva crianza gran roble rioja rhone bodega bodegas maison domaine chateau family winery cellars vineyards vineyard estate estates valley napa sonoma county coast central california oregon washington paso robles classico chianti merlot rioja tempranillo garnacha grenache pinot noir cabernet sauvignon syrah blend france spain malbec shiraz gamay riesling albarino sangiovese barolo grand cru selection single village villages cote cotes organic appellation original old vines ribera duero rouge grand brut france bordeaux riesling carmenere sauv limited special cuvee vintage sauvignon willamette marlborough milliliters alcohol product usa').split(' '))
 const wordsOf=s=>normalize(s).split(' ').filter(v=>v.length>=3&&!generic.has(v)&&!/^\d+$/.test(v))
 const identifiers=scanPool.map(w=>[...new Set(wordsOf(w.name.split(' (')[0]))])
+const tokenCount=new Map()
+for(const key of identifiers.flat())tokenCount.set(key,(tokenCount.get(key)||0)+1)
 function near(a,b){
  if(a===b)return true
  if(Math.min(a.length,b.length)<6||Math.abs(a.length-b.length)>1)return false
@@ -1054,37 +1056,115 @@ function near(a,b){
 function shelfMatches(text){
  const body=normalize(text.slice(0,12000)),tokens=[...new Set(wordsOf(body))]
  const years=[...new Set(body.match(/\b20[0-3]\d\b/g)||[])]
+ const styles=['pinot noir','cabernet sauvignon','sauvignon blanc','chardonnay','malbec','merlot','riesling','albarino','zinfandel','barolo','tempranillo','shiraz']
+ const mentioned=styles.filter(v=>(' '+body+' ').includes(' '+v+' '))
  const hits=[]
  scanPool.forEach((w,i)=>{
   const keys=identifiers[i]
   if(!keys.length)return
+  const name=normalize(w.name+' '+(find(w.key)?.grapes||''))
+  if(mentioned.length===1&&styles.some(v=>name.includes(v))&&!name.includes(mentioned[0]))return
   const hit=keys.filter(k=>tokens.includes(k))
   const extra=keys.filter(k=>k.length>=6&&!hit.includes(k)&&tokens.some(v=>near(k,v)))
   const n=hit.length+extra.length
-  const strong=hit.some(k=>k.length>=5&&identifiers.filter(arr=>arr.includes(k)).length<=4)
+  const strong=hit.some(k=>k.length>=5&&tokenCount.get(k)<=4)
   if(n<2&&!strong&&!(keys.length===1&&hit[0]?.length>=4)&&!(keys.length===1&&extra[0]?.length>=7))return
   const full=n===keys.length||w.name==='Torres Altos Ibéricos Crianza'&&hit.includes('altos')&&hit.includes('ibericos')
   const year=years.includes(''+w.year)
   if(w.name.startsWith('La Crema')&&body.includes('sonoma')&&!body.includes('willamette')&&w.name.includes('Willamette'))return
   if(w.name.startsWith('La Crema')&&body.includes('willamette')&&!body.includes('sonoma')&&!w.name.includes('Willamette'))return
-  const flavor=normalize(w.name+' '+(find(w.key)?.grapes||'')).split(' ').filter(v=>['pinot','noir','merlot','sauvignon','cabernet','crianza','reserva','roble','blanc'].includes(v)&&body.split(' ').includes(v))
+  const flavor=name.split(' ').filter(v=>['pinot','noir','merlot','sauvignon','cabernet','crianza','reserva','roble','blanc'].includes(v)&&body.split(' ').includes(v))
   hits.push({w,hit,extra,full,year,score:hit.length*5+extra.length*2+Number(full)*2+Number(year)*3+new Set(flavor).size})
  })
  hits.sort((a,b)=>b.score-a.score||Number(!!b.w.skip)-Number(!!a.w.skip)||(b.w.points||0)-(a.w.points||0))
- const identity=w=>w.name.startsWith('La Crema')?'crema '+w.key.split('-')[0]:normalize(w.name)
+ const identity=w=>w.name.includes('Guigal')?'guigal '+w.key.split('-')[0]:w.name.startsWith('La Crema')?'crema '+w.key.split('-')[0]:normalize(w.name)
  const options=hits.filter((h,i)=>hits.findIndex(x=>identity(x.w)===identity(h.w)&&x.w.skip===h.w.skip)===i&&!hits.some(x=>!h.full&&x.hit.length>h.hit.length&&h.hit.length&&h.hit.every(t=>x.hit.includes(t))))
  return options.slice(0,12).map(h=>({...h,years,aligned:h.year&&years.length===1&&options.length===1&&h.full&&!h.extra.length}))
 }
+// The recognizer supplies words and their positions. Only the resulting text
+// goes to the catalog matcher. Never fetch a reference picture to identify wine.
+function labelText(data){
+ const rows=new Map()
+ for(const line of (data.tsv||'').split(/\r?\n/)){
+  const cols=line.split('\t')
+  if(cols[0]!=='5'||!cols[11]?.trim())continue
+  const [x,y,width,height]=cols.slice(6,10).map(Number)
+  if(!(width>0&&height>0))continue
+  const id=cols.slice(1,5).join('/')
+  if(!rows.has(id))rows.set(id,[])
+  rows.get(id).push({x,y,right:x+width,bottom:y+height,height,text:cols[11].trim()})
+ }
+ // OCR sometimes returns words on adjacent bottles as a single long line.
+ const lines=[]
+ for(const row of rows.values()){
+  let current
+  for(const word of row.sort((a,b)=>a.x-b.x)){
+   if(!current||word.x-current.right>1.55*Math.max(word.height,current.height)){
+    current={...word}
+    lines.push(current)
+   }else{
+    current.text+=' '+word.text
+    current.right=Math.max(current.right,word.right)
+    current.y=Math.min(current.y,word.y)
+    current.bottom=Math.max(current.bottom,word.bottom)
+    current.height=Math.max(current.height,word.height)
+   }
+  }
+ }
+ if(!lines.length)return (data.text||'').trim()
+ // Join successive lines only when they share a column. A year between
+ // columns stays separate when the two nearest choices are ambiguous.
+ const groups=[]
+ for(const line of lines.sort((a,b)=>a.y-b.y||a.x-b.x)){
+  const center=(line.x+line.right)/2,width=line.right-line.x
+  const candidates=[]
+  for(const g of groups){
+   const last=g.lines[g.lines.length-1],h=Math.max(last.height,line.height)
+   const dy=line.y-last.bottom,dx=Math.abs(center-g.center)
+   const span=Math.max(width,g.width)
+   if(dy < -0.55*h||dy>Math.max(6*h,span*.85)||dx>span*.48)continue
+   if(Math.min(line.right,last.right)<=Math.max(line.x,last.x)&&dx>span*.25)continue
+   candidates.push({g,cost:dx/span+Math.max(0,dy)/(10*h)})
+  }
+  candidates.sort((a,b)=>a.cost-b.cost)
+  const dest=candidates[0]
+  if(!dest||candidates[1]&&candidates[1].cost-dest.cost<.12){
+   groups.push({center,width,lines:[line]})
+  }else{
+   const g=dest.g
+   g.center=(g.center*g.lines.length+center)/(g.lines.length+1)
+   g.width=Math.max(g.width,width)
+   g.lines.push(line)
+  }
+ }
+ return groups.sort((a,b)=>a.center-b.center).map(g=>g.lines.map(l=>l.text).join(' ')).join('\n\n')
+}
+function matchLabels(input){
+ const groups=input.slice(0,12000).trim().split(/\n\s*\n/).filter(Boolean)
+ const matches=new Map()
+ for(const group of groups){
+  const text=group.trim().replace(/\s+/g,' ')
+  for(const h of shelfMatches(text)){
+   const id=h.w.key+' '+h.w.name
+   const previous=matches.get(id)
+   if(!previous||Number(h.aligned)>Number(previous.aligned)||
+     h.aligned===previous.aligned&&h.score>previous.score)matches.set(id,{...h,text})
+  }
+ }
+ return [...matches.values()].sort((a,b)=>Number(b.aligned)-Number(a.aligned)||Number(b.year)-Number(a.year)||b.score-a.score).slice(0,12)
+}
 function shelfResults(){
- const hits=shelfMatches($('readout').value)
- $('matchList').innerHTML=hits.length?`<h3>Possible matches (${hits.length})</h3><p class="note">Check the exact label, grape and year together. Prices and points below are from the guide.</p>`+hits.map(({w,aligned,year,years,full,extra,hit})=>{
-  const caution=!full||extra.length?'Partial name · ':'' 
-  const detail=aligned?'Name and year spotted':year?'Year visible · check which bottle':years.length?'Different year · check label':'Check the vintage'
-  return `<article class="match ${w.skip?'danger':''}">${labelButton(w)}<div class="eyebrow">${w.skip?'Skip list · ':''}${caution}${detail}</div>
+ const hits=matchLabels($('readout').value)
+ $('matchList').innerHTML=hits.length?`<h3>Possible matches (${hits.length})</h3><p class="note">Compare the text with the bottle. Prices and ratings apply to the guide’s vintage.</p>`+hits.map(({w,text,aligned,year,years,full,extra})=>{
+  const otherYear=years.length===1&&!year
+  const detail=otherYear?'Read '+years[0]+' · different vintage':aligned?'Name and year found':!full||extra.length?'Partial name · check label':years.length?'Check which year belongs to this wine':'Year unread · check bottle'
+  return `<article class="match ${w.skip&&aligned?'danger':''}">
+  <div class="eyebrow">${w.skip&&aligned?'Skip list · ':''}${detail}</div>
+  <div class="read-label"><b>Label text</b> · ${escapeHTML(text)}</div>
   <strong>${w.year} ${w.name}</strong><div class="note">${find(w.key)?.region||''} · ${w.price?'$'+w.price.toFixed(2)+' · ':''}${w.points?w.points+' bottle pts':'Michigan pick'}</div>
-  <div class="note">Name clues · ${escapeHTML(hit.concat(extra.map(x=>'≈ '+x)).join(', '))}</div>
+  ${w.skip&&!aligned?'<div class="note">Only the listed '+w.year+' bottle is on the skip list.</div>':''}
   <div>${w.skip?link(w.link,'Read the review'):opinions(w)}<button class="outline" data-open="${w.key}">View ${w.year} vintage</button></div></article>`
- }).join(''):'<p>No clear match in this guide. Try a closer crop or correct the text below. A missed label can still be on the shelf.</p>'
+ }).join(''):'<p>No clear match in the guide. Check the spelling below or try a closer photo with the producer and year in focus.</p>'
  $('correction').open=!hits.length
 }
 let currentScan=0,reader,ocrScript
@@ -1148,10 +1228,10 @@ async function readShelf(file){
   if(!live()){worker.terminate();return}
   reader=worker
   await worker.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:'200'})
-  const {data}=await worker.recognize(canvas)
+  const {data}=await worker.recognize(canvas,{},{text:true,tsv:true})
   if(!live())return
-  $('readout').value=data.text.trim()
-  status((file?'Photo':'Sample')+' checked against '+scanPool.length+' guide entries.')
+  $('readout').value=labelText(data)
+  status('Label text checked against '+scanPool.length+' guide entries.')
   shelfResults()
  }catch(e){
   if(live()){
@@ -1167,15 +1247,15 @@ async function readShelf(file){
 function shelfDialog(){
  stopReading()
  show(`<div id="shelf"><div class="eyebrow">In the shop</div><h2 id="dialogTitle">Scan a shelf</h2>
- <p>Frame two to four bottles straight on, with the names and years in focus. Scan the whole $12–$29 guide and skip list.</p>
+ <p>I’ll read the words on each label and check them against the $12–$29 guide and skip list. For best results, frame two to four bottles straight on.</p>
  <label class="primary">${icon('camera')} Choose a photo<input type="file" class="shelf-file" id="shelfFile" accept="image/*,.heic,.heif"></label>
  <button class="sample" id="sample">Try a sample shelf</button>
  <canvas id="preview" hidden></canvas><button hidden id="remove" class="clearphoto">Clear photo</button>
  <div id="progress" role="status"></div><div id="matchList"></div>
- <details id="correction"><summary>Check or paste label text</summary>
- <p class="note">On iPhone, open Photos, select text with Live Text and paste it here. Include the year if you can read it.</p>
- <textarea rows="4" id="readout" aria-label="Label text" placeholder="2021 Altos Ibéricos Crianza"></textarea><button class="outline" id="rematch">Check text</button></details>
- <p class="note">Text recognition runs on your device. The photo stays here. Internet is needed to load the reader and reference labels.</p></div>`)
+ <details id="correction"><summary>Edit or paste label text</summary>
+ <p class="note">Correct any misread words or paste Live Text from iPhone Photos. Include the vintage and leave a blank line between bottles.</p>
+ <textarea rows="4" id="readout" maxlength="12000" aria-label="Label text" placeholder="2021 Altos Ibéricos Crianza"></textarea><button class="outline" id="rematch">Check text</button></details>
+ <p class="note">Your photo stays on this device. Only text is used for matching. An internet connection loads the reader.</p></div>`)
  $('shelfFile').onchange=e=>{const f=e.target.files[0];if(f)readShelf(f);e.target.value=''}
  $('sample').onclick=()=>readShelf(null)
  $('rematch').onclick=()=>{stopReading();$('progress').textContent='Checking your edits';shelfResults();$('progress').textContent='Text checked'}
