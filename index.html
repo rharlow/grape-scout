@@ -189,7 +189,14 @@ body:has(dialog[open]){overflow:hidden}
 .ranking-choice button{flex:1;font-size:14px;border-radius:9px;min-height:40px;padding:5px}
 .ranking-choice [aria-pressed=true]{background:var(--wine);color:white}
 #content .rank-rule{font-size:13px;color:var(--muted);margin:10px 0 14px}
-#content .ranking-choice + .rank-rule + .group-title{margin-top:14px}
+#content .rank-rule + .group-title{margin-top:14px}
+.rank-nav{position:sticky;top:0;z-index:3;background:var(--white);margin:8px -6px 0;padding:8px 6px 4px;border-bottom:1px solid var(--line)}
+.rank-nav .ranking-choice{margin-top:0}
+.rank-jump{display:flex;gap:3px;padding-top:4px}
+.rank-jump button{flex:1;min-height:36px;font-size:13px;white-space:nowrap;color:var(--wine);font-variant-numeric:tabular-nums;border-radius:8px}
+.rank-jump button:hover,.rank-jump button:focus-visible{background:#ffedbc}
+@media(max-width:365px){.rank-jump button{font-size:11px}}
+.wine-list .rank{font-variant-numeric:tabular-nums}
 .wine-list .bottle:first-child .rank{background:#ffda73}
 @media(max-width:700px){.rank-actions button{max-width:none}}
 .return{color:var(--wine);padding:4px 10px 14px 0;margin-bottom:6px;min-height:40px}
@@ -264,7 +271,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="rank-actions">
 <button id="scan" class="top-five"><i data-icon="camera"></i>Scan a shelf</button>
 <button hidden id="compilation" class="top-five" data-top="results"><i data-icon="star"></i>Show 5 top wines in this category</button>
-<button id="bestValue" class="top-five value-button" data-top="results" data-ranking="value"><i data-icon="tag"></i>Best Bang for Your Buck</button>
+<button id="bestValue" class="top-five value-button" data-top="guide" data-ranking="value"><i data-icon="tag"></i>Best Bang for Your Buck</button>
 </div>
 <div id="cards"></div>
 <div id="more"></div>
@@ -771,7 +778,8 @@ function firstOffer(r,f=filters){
  if(local)return r.b
  return candidates(r,f).sort(byBottle)[0]
 }
-function ranked(r,ranking='score'){
+const guideLimit=50
+function ranked(r,ranking='score',count=5){
  const compare=ranking==='value'?byValue:byBottle
  const relevant=r?[]:(mode==='hunt'?all:results()).map(v=>v.key)
  const pool=reviewPool.filter(w=>(r?w.id===r.id:relevant.includes(w.key))&&inBudget(w.price,filters.price)&&matchesStore(w,filters.store))
@@ -784,7 +792,7 @@ function ranked(r,ranking='score'){
   if(!seen.has(label)){chosen.push(wine);seen.add(label)}
  }
  for(const wine of pool)if(!chosen.includes(wine))chosen.push(wine)
- return chosen.slice(0,5).sort((a,b)=>Number(exact(b))-Number(exact(a))||compare(a,b))
+ return chosen.slice(0,count).sort((a,b)=>Number(exact(b))-Number(exact(a))||compare(a,b))
 }
 // Link by review URL, so reordering records cannot swap labels.
 const labelArt={"trapiche-2023-medalla-malbec-mendoza":["https://taafrl.vtexassets.com/arquivos/ids/162011/vinho-trapiche-medalla-malbec.jpg?v=638354980216170000","https://www.todovino.com.br/vinho-trapiche-medalla-malbec-750ml/p"],
@@ -1007,7 +1015,7 @@ const escapeHTML=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').repla
 function labelButton(w){
  const info=labelInfo(w)
  if(!info)return ''
- return `<button class="label-shot" data-photo="${reviewPool.indexOf(w)}" aria-label="Enlarge label for ${w.year} ${escapeHTML(w.name)}"><img referrerpolicy="no-referrer" src="${escapeHTML(info[0])}" alt="" decoding="async"></button>`
+ return `<button class="label-shot" data-photo="${reviewPool.indexOf(w)}" aria-label="Enlarge label for ${w.year} ${escapeHTML(w.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${escapeHTML(info[0])}" alt="" decoding="async"></button>`
 }
 document.addEventListener('error',e=>{
  if(e.target.matches?.('.label-shot img'))e.target.parentElement.remove()
@@ -1273,26 +1281,33 @@ function bottleRow(w,index,showRegion){
  </div><b class="cost">$${w.price.toFixed(2)}</b></li>`
 }
 function topWines(key,ranking='score'){
- const r=find(key), list=ranked(r,ranking),value=ranking==='value'
+ const guide=key==='guide',count=guide?guideLimit:5
+ const r=find(key),list=ranked(r,ranking,count),value=ranking==='value'
  const exact=list.filter(w=>!r||w.year===r.year), others=list.slice(exact.length)
  const band=filters.price||'$12–$29'
  const back=r?`<button class="return" data-open="${key}">‹ Back to ${r.year}</button>`:'<button class="return" data-dismiss="true">‹ Back to results</button>'
  const sub=r?r.grapes:mode==='hunt'?'All reviewed bottles':mode==='saved'?'Your saved vintages':'Current results'
- const heading=r?r.region:value?'Best Bang for Your Buck':'Top wines'
- const choices=`<div role="group" aria-label="Bottle ranking" class="ranking-choice">
+ const heading=guide?'Best Bang for Your Buck':r?r.region:'Top wines'
+ const longList=guide&&list.length>10
+ const jump=longList?`<div class="rank-jump" role="group" aria-label="Jump to rank range">${Array.from({length:Math.ceil(list.length/10)},(_,i)=>{
+  const start=i*10+1,end=Math.min(list.length,start+9)
+  return `<button data-jump="${start}" aria-label="Jump to rank ${start}">${start===end?start:start+'–'+end}</button>`
+ }).join('')}</div>`:''
+ const label=guide?(list.length===count?'Top '+count:list.length+' match'+(list.length===1?'':'es')):r&&value?'Best value':'Top five'
+ const choices=`<div class="${longList?'rank-nav':''}"><div role="group" aria-label="Bottle ranking" class="ranking-choice">
  <button data-top="${key}" data-ranking="score" aria-pressed="${!value}">Highest rated</button>
  <button data-top="${key}" data-ranking="value" aria-pressed="${value}">Best value</button>
- </div><p class="rank-rule">${value?'One extra bottle point is worth $4. Lower prices win ties.':'Higher bottle scores come first. Lower prices win ties.'}</p>`
+ </div>${jump}</div><p class="rank-rule">${value?'One extra bottle point is worth $4. Lower prices win ties.':'Higher bottle scores come first. Lower prices win ties.'}</p>`
  const section=(title,wines,offset)=>`<h3 class="group-title">${title}</h3><ol class="wine-list">${wines.map((w,i)=>bottleRow(w,offset+i,!r)).join('')}</ol>`
  const missing=r&&!exact.length?`<p class="note">No reviewed ${r.year} bottles match this range${filters.store?' and store filter':''}.</p>`:''
- show(`${back}<div class="eyebrow">${r&&value?'Best value':'Top five'} · ${band}</div><h2 id="dialogTitle">${heading}</h2>
+ show(`${back}<div class="eyebrow">${label} · ${band}</div><h2 id="dialogTitle">${heading}</h2>
  ${r?vines(r):`<div class="note">${sub}</div>`}
  ${choices}
- ${exact.length?section(r?r.year+' vintage':'Best matches',exact,0):missing}
+ ${exact.length?section(r?r.year+' vintage':guide?(value?'Best value':'Highest rated')+' · '+list.length+(list.length===1?' wine':' wines'):'Best matches',exact,0):missing}
  ${others.length?section('Other vintages',others,exact.length):''}
- ${list.length<5?`<p class="note">Found ${list.length} of 5 matching reviews in this guide. Try a wider filter for more choices.</p>`:''}
+ ${list.length<count?`<p class="note">Showing all ${list.length} matching ${list.length===1?'review':'reviews'}. Widen your filters for up to ${count} wines.</p>`:''}
  <p class="note">${r?'Selected year first, then other years in this category. ':''}Tap a label to enlarge it. Label years can differ. Prices come from reviews or linked stores. Confirm the year, price and stock before buying.</p>
- ${r?`<button class="outline" data-open="${key}">Back to ${r.year} ${r.region}</button>`:''}`)
+ ${guide?'<button class="outline" data-dismiss="true">Back to results</button>':r?`<button class="outline" data-open="${key}">Back to ${r.year} ${r.region}</button>`:''}`)
 }
 const all=regions.flatMap(r=>r.scores.map((score,index)=>{
  const year=2024-index,key=r.id+'-'+year,b=bottles.find(b=>b.id===key),warnings=skips.filter(w=>w.id===key)
@@ -1404,7 +1419,7 @@ function help(){
  <p>${link(chart,'Wine Enthusiast’s 2026 chart')} covers the ratings shown here. The guide selects 2019–2024 vintages. Rioja 2023 uses ${link(consejo,'the council’s Very Good rating')} (VG) and sorts after numeric scores.</p>
  <h3>Match the bottle</h3><p>Top picks favor Spanish, French and California reds, plus a crisp white, at $12–$29. Open a vintage and tap Show 5 top wines to compare reviewed bottles from that region and style. Search checks the entire guide. Use the skip list for selected bottles rated 84 or below by Wine Enthusiast. A missing review doesn’t tell you how a bottle tastes.</p>
  <p>Prices are examples from retailer pages checked December 2026. Check the label, store and year. External links need internet access.</p>
- <h3>Best Bang for Your Buck</h3><p>Best value treats each extra bottle point as worth $4. A 92-point bottle at $15 outranks a 93-point bottle at $25. Switch to Highest rated to compare scores alone. The home shortcut checks the full guide. Filtering narrows the list, and opening a vintage puts that year first.</p>
+ <h3>Best Bang for Your Buck</h3><p>Both rankings show up to 50 wines. Each favors different labels before including more vintages of the same wine. Use the numbered ranges to jump down the list.</p><p>Best value treats each extra bottle point as worth $4. A 92-point bottle at $15 outranks a 93-point bottle at $25. Switch to Highest rated to compare scores alone. The home shortcut checks the full guide. Filtering narrows the list, and opening a vintage puts that year first.</p>
  <h3>Take it with you</h3><p>Saved vintages live in this browser on this device. For quick access on iPhone, open in Safari and choose Share → Add to Home Screen. Visit once online before going offline.</p>
  <div class="links">${link(ws+'vintage-chart','Explore Wine-Searcher’s chart')}</div>`)
 }
@@ -1429,6 +1444,17 @@ document.addEventListener('click',e=>{
  if(!el)return
  const {open,save,mode:next,unset,action}=el.dataset
  if(open){details(open);return}
+ if(el.dataset.jump){
+  const row=$('content').querySelectorAll('.wine-list .bottle')[Number(el.dataset.jump)-1]
+  if(row){
+   const nav=$('content').querySelector('.rank-nav')
+   const modal=$('modal')
+   row.tabIndex=-1
+   row.focus({preventScroll:true})
+   modal.scrollTop+=row.getBoundingClientRect().top-modal.getBoundingClientRect().top-nav.offsetHeight-3
+  }
+  return
+ }
  if(el.dataset.top){
   const switching=el.closest('.ranking-choice')
   topWines(el.dataset.top,el.dataset.ranking)
