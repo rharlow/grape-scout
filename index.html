@@ -1018,7 +1018,15 @@ function labelButton(w){
  return `<button class="label-shot" data-photo="${reviewPool.indexOf(w)}" aria-label="Enlarge label for ${w.year} ${escapeHTML(w.name)}"><img loading="lazy" referrerpolicy="no-referrer" src="${escapeHTML(info[0])}" alt="" decoding="async"></button>`
 }
 document.addEventListener('error',e=>{
- if(e.target.matches?.('.label-shot img'))e.target.parentElement.remove()
+ if(!e.target.matches?.('.label-shot img'))return
+ const button=e.target.parentElement
+ if(!button)return
+ // A failed label can shorten a row above the visible range after a jump.
+ const modal=$('modal'),row=button.closest('.bottle')
+ const above=row&&row.getBoundingClientRect().bottom<=modal.getBoundingClientRect().top
+ const height=above?row.getBoundingClientRect().height:0
+ button.remove()
+ if(above)modal.scrollTop+=row.getBoundingClientRect().height-height
 },true)
 function enlarge(w){
  const [url,source]=labelInfo(w)
@@ -1451,7 +1459,7 @@ document.addEventListener('click',e=>{
    const modal=$('modal')
    row.tabIndex=-1
    row.focus({preventScroll:true})
-   modal.scrollTop+=row.getBoundingClientRect().top-modal.getBoundingClientRect().top-nav.offsetHeight-3
+   modal.scrollTop+=row.getBoundingClientRect().top-modal.getBoundingClientRect().top-nav.offsetHeight-8
   }
   return
  }
