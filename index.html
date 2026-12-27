@@ -243,6 +243,34 @@ body:has(dialog[open]){overflow:hidden}
 #shelf label.primary{border-radius:12px}
 #shelf .sample{font-size:14px;color:var(--wine);display:flex;margin:10px auto;padding:7px}
 #shelf .clearphoto{font-size:14px;margin:8px auto;text-decoration:underline}
+.purple{--dot:#8a3abd;--wash:#f1e5fc;--text:#57217c}
+.green{--dot:#288044;--wash:#def3df;--text:#19552e}
+.blue{--dot:#216bd3;--wash:#e1eeff;--text:#194d89}
+.yellow{--dot:#f3c514;--wash:#fff3be;--text:#684e00}
+.orange{--dot:#f58116;--wash:#ffe7d1;--text:#853b09}
+.scout-dot{display:inline-block;width:11px;height:11px;border-radius:100%;background:var(--dot);box-shadow:inset 0 0 0 1px #0001;flex:none}
+.scout-chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;color:var(--text);background:var(--wash);border-radius:10px;font-size:12px;font-weight:650;line-height:1.28;padding:5px 8px;margin:6px 0 2px;max-width:100%}
+.scout-chip b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.card-score{margin:-7px 19px 13px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px;color:var(--muted)}
+.card-score .scout-chip{margin:0}
+.bottle .scout-chip{display:flex;width:fit-content}
+.score-guide{font-size:14px;margin:10px 0 4px}
+.score-guide summary{cursor:pointer;font-size:14px;font-weight:650;color:var(--wine);padding:6px 0}
+.tier-grid{display:grid;gap:6px;margin:10px 0}
+.tier-grid>span{display:flex;align-items:center;gap:8px;background:var(--wash);color:var(--text);padding:8px 12px;border-radius:9px;font-weight:650}
+.tier-grid b{margin-left:auto;font-variant-numeric:tabular-nums}
+#content .score-guide p{font-size:14px}
+.part{padding:6px 0;border-bottom:1px dashed var(--line)}
+.part small{display:block;font-size:12px;color:var(--muted)}
+.opinions .part a{padding:0}
+.opinions .math{font-size:12px;color:var(--muted);margin:8px 0;line-height:1.5}
+
+@media(max-width:590px){
+ .card-score{grid-column:2;margin:0 10px 11px 13px}
+ .card:has(.card-score) .scene,.card:has(.caution) .scene{grid-row:1/4}
+ .card-score small{font-size:11px}
+ .bottle .scout-chip{font-size:11px;padding:5px 6px;gap:3px}
+}
 </style>
 </head>
 <body>
@@ -266,7 +294,7 @@ body:has(dialog[open]){overflow:hidden}
 <button data-mode="all"><i data-icon="grid"></i>All vintages</button>
 <button data-mode="skip"><i data-icon="warning"></i>Skip list</button>
 </div>
-<label class="sort"><i data-icon="sort"></i><select aria-label="Sort by" id="sort"><option value="featured">Scout’s order</option><option value="score">Highest rated</option><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="region">Region A–Z</option><option value="country">Country A–Z</option><option value="price">Lowest price</option></select><i data-icon="down"></i></label></div>
+<label class="sort"><i data-icon="sort"></i><select aria-label="Sort by" id="sort"><option value="featured">Scout’s order</option><option value="score">Vintage score</option><option value="scout">Grape Scout score</option><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="region">Region A–Z</option><option value="country">Country A–Z</option><option value="price">Lowest price</option></select><i data-icon="down"></i></label></div>
 <div class="summary"><h2 id="title"></h2><span role="status" id="results"></span></div>
 <div class="rank-actions">
 <button id="scan" class="top-five"><i data-icon="camera"></i>Scan a shelf</button>
@@ -753,28 +781,180 @@ function inBudget(price,band){
  const [min,max]=priceBands[band]||[12,29]
  return price>=min&&price<=max
 }
+const publicRatings={"2021 Torres Altos Ibéricos Crianza":{"w":["89","2","https://www.wine-searcher.com/find/torres%2Balto%2Biberico%2Bcrianza%2Bdoca%2Brioja%2Bspain/2021"],"v":["4.0","1606","https://www.vivino.com/en/altos-ibericos-crianza/w/1759011?year=2021"],"n":"Raspberry, rose and a smoky finish"},
+"2023 La Crema Sonoma Coast":{"v":["4.0","1418","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2023"],"n":"Cherry, plum and a touch of orange"},
+"2023 Prati by Louis M. Martini":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bm%2Bmartini%2Bprati%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"]},
+"2024 Kono Sauvignon Blanc":{"v":["3.9","414","https://www.vivino.com/en/kono-sauvignon-blanc/w/1142645?year=2024"],"n":"Gooseberry and bright tropical citrus","w":["89","2","https://www.wine-searcher.com/find/koon%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
+"2022 El Coto Crianza":{"v":["3.8","2070","https://www.vivino.com/en/el-coto-crianza/w/8619?year=2022"],"n":"Cherry with a vanilla edge","w":["86","4","https://www.wine-searcher.com/find/el%2Bcoto%2Bcrianza%2Bdoca%2Brioja%2Balavesa%2Bspain/2022"]},
+"2023 Louis Jadot Beaujolais-Villages":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance/2023"],"v":["3.8","620","https://www.vivino.com/en/louis-jadot-beaujolais-villages/w/1789356?year=2023"]},
+"2021 True Myth Cabernet Sauvignon":{"v":["3.8","78","https://www.vivino.com/en/true-myth-cabernet-sauvignon/w/2497135?year=2021"],"n":"Cassis, dark berries and cedar"},
+"2023 Barnard Griffin Merlot":{"v":["3.9","27","https://www.vivino.com/en/barnard-griffin-winery-merlot/w/10572?year=2023"],"n":"Cherry, orange and dark chocolate"},
+"2022 Cafaggio Single Estate":{"v":["3.8","240","https://www.vivino.com/en/cafaggio-single-estate-chianti-classico-basilica-cafaggio/w/1983514?year=2022"],"n":"Black cherry and warm baking spices"},
+"2023 Barton & Guestier Terre d’Aubuis":{"v":["3.6","25","https://www.vivino.com/en/barton-guestier-terre-d-aubuis-touraine-sauvignon-blanc/w/12558962?year=2023"]},
+"2020 Campo Viejo Reserva":{"v":["3.8","1382","https://www.vivino.com/en/campo-viejo-reserva/w/1163217?year=2020"],"n":"Ripe plum and cherry"},
+"2023 Alamos Malbec":{"v":["3.8","6136","https://www.vivino.com/en/alamos-malbec/w/1879?year=2023"],"w":["88","3","https://www.wine-searcher.com/find/catena%2Balamos%2Bmalbec%2Bmendoza%2Bargentina/2023"],"n":"Black cherry with floral aromas"},
+"2021 La Universal Dido Red Red (Montsant)":{"v":["4.0","1127","https://www.vivino.com/en/venus-la-universal-dido-tinto/w/96855?year=2021"],"n":"Red berries and toasted oak"},
+"2023 Interpretation Cabernet Sauvignon (Sonoma County)":{"v":["3.9","45","https://www.vivino.com/en/interpretation-cabernet-sauvignon/w/13689476?year=2023"]},
+"2024 Jules Taylor Sauvignon Blanc (Marlborough)":{"v":["4.1","371","https://www.vivino.com/en/jules-taylor-sauvignon-blanc/w/1197292?year=2024"],"n":"Pink grapefruit and lemongrass","w":["92","8","https://www.wine-searcher.com/find/jules%2Btaylor%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
+"2024 Nautilus Estate Sauvignon Blanc (Marlborough)":{"v":["4.1","347","https://www.vivino.com/en/nautilus-estate-sauvignon-blanc/w/86751?year=2024"],"n":"Lime, elderflower and fresh herbs"},
+"2024 Whitehaven Sauvignon Blanc (Marlborough)":{"v":["4.0","1530","https://www.vivino.com/en/whitehaven-sauvignon-blanc/w/99603?year=2024"],"n":"Grapefruit with a flinty edge"},
+"2024 Spy Valley Wines Sauvignon Blanc (Marlborough)":{"v":["4.0","232","https://www.vivino.com/en/spy-valley-sauvignon-blanc/w/80650?year=2024"],"n":"Tropical fruit and a silky texture","w":["90","4","https://www.wine-searcher.com/find/spy%2Bvalley%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
+"2023 Trapiche Medalla Malbec (Mendoza)":{"v":["4.1","279","https://www.vivino.com/en/trapiche-medalla-malbec-mendoza-red-wine-v/w/5662688?year=2023"],"w":["90","5","https://www.wine-searcher.com/find/trapiche%2Bmedalla%2Bmalbec%2Buco%2Bvalley%2Bmendoza%2Bargentina/2023"]},
+"2023 Trivento Golden Reserve Malbec (Luján de Cuyo)":{"w":["91","7","https://www.wine-searcher.com/find/trivento%2Bgolden%2Brsrv%2Bmalbec%2Blujan%2Bde%2Bcuyo%2Bmendoza%2Bargentina/2023"],"v":["4.0","1799","https://www.vivino.com/en/trivento-golden-reserve-malbec/w/14372?year=2023"]},
+"2022 Terrazas de Los Andes Reserva Malbec (Mendoza)":{"v":["3.8","2312","https://www.vivino.com/en/terrazas-de-los-andes-reserva-malbec/w/3482?year=2022"]},
+"2023 Bodega Septima Septima Obra Reserva Malbec (Mendoza)":{"v":["3.9","264","https://www.vivino.com/en/septima-obra-reserva-malbec/w/7567308?year=2023"]},
+"2023 Antigal UNO Malbec (Mendoza)":{"v":["3.9","979","https://www.vivino.com/en/antigal-winery-estates-uno-malbec/w/1110421?year=2023"]},
+"2023 Finca El Origen Reserva Malbec (Uco Valley)":{"v":["4.1","98","https://www.vivino.com/en/finca-el-origen-reserva-malbec/w/74577?year=2023"]},
+"2022 Montes Alpha Carmenere (Colchagua Valley)":{"v":["4.2","1212","https://www.vivino.com/en/montes-montes-alpha-carmenere-colchagua-valley/w/71304?year=2022"],"w":["91","6","https://www.wine-searcher.com/find/montes%2Balpha%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"]},
+"2023 Georges Duboeuf Beaujolais-Villages":{"v":["3.6","445","https://www.vivino.com/en/georges-duboeuf-beaujolais-villages/w/79407?year=2023"]},
+"2022 Louis Jadot Beaujolais-Villages":{"w":["87","2","https://www.wine-searcher.com/find/louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance/2022"]},
+"2022 Lornano Sangiovese (Chianti Classico)":{"v":["4.0","79","https://www.vivino.com/en/lornano-chianti-classico/w/1575748?year=2022"]},
+"2022 Tesoro della Regina Sangiovese (Chianti Classico)":{"v":["3.8","299","https://www.vivino.com/en/tesoro-della-regina-chianti-classico/w/2707255?year=2022"]},
+"2023 Castello di Monsanto Sangiovese (Chianti Classico)":{"v":["4.0","181","https://www.vivino.com/en/castello-di-monsanto-chianti-classico/w/1155258?year=2023"]},
+"2023 Auntsfield Single Vineyard Sauvignon Blanc (Marlborough)":{"v":["4.1","465","https://www.vivino.com/en/auntsfield-single-vineyard-sauvignon-blanc/w/1291235?year=2023"]},
+"2024 Babich Black Label Sauvignon Blanc (Marlborough)":{"v":["4.0","769","https://www.vivino.com/en/babich-wines-limited-black-label-sauvignon-blanc/w/2002401?year=2024"],"w":["89","5","https://www.wine-searcher.com/find/babich%2Bblack%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
+"2024 Protos Roble Tempranillo (Ribera del Duero)":{"v":["3.9","1603","https://www.vivino.com/en/protos-roble/w/1132737?year=2024"]},
+"2023 Protos Roble Tempranillo (Ribera del Duero)":{"v":["3.9","3477","https://www.vivino.com/en/protos-roble/w/1132737?year=2023"]},
+"2020 Viña Mayor Tinto Roble Tempranillo (Ribera del Duero)":{"v":["3.9","52","https://www.vivino.com/en/es-vina-mayor-ribera-del-duero-tinto-roble/w/1129480?year=2020"]},
+"2020 Kirkland Signature Cabernet Sauvignon (Napa Valley)":{"v":["3.8","784","https://www.vivino.com/en/kirkland-signature-napa-valley-cabernet-sauvignon/w/9415352?year=2020"]},
+"2022 Thomas Goss Shiraz (McLaren Vale)":{"v":["3.7","57","https://www.vivino.com/en/thomas-goss-shiraz/w/1318315?year=2022"]},
+"2021 Thistledown Cunning Plan Shiraz (McLaren Vale)":{"v":["4.0","97","https://www.vivino.com/en/thistledown-cunning-plan-shiraz/w/7712387?year=2021"]},
+"2022 Emiliana 57 Rocas Carmenere (Colchagua Valley)":{"w":["93","3","https://www.wine-searcher.com/find/emiliana%2B57%2Broucas%2Blos%2Brobles%2Bestate%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"]},
+"2022 Casa Silva S7 Carmenere (Colchagua Valley)":{"w":["92","6","https://www.wine-searcher.com/find/casa%2Bsilva%2Bs%2Bseven%2Bsingle%2Bblock%2Bcarmenere%2Blos%2Blingue%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"],"v":["4.2","151","https://www.vivino.com/en/casa-silva-s7-single-block-los-lingues-carmenere/w/8550011?year=2022"]},
+"2021 Los Vascos Cromas Gran Reserva Carmenère (Colchagua Valley)":{"w":["89","3","https://www.wine-searcher.com/find/los%2Bvascos%2Bcromas%2Bgrand%2Brsrv%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2021"],"v":["3.9","380","https://www.vivino.com/en/los-vascos-cromas-carmenere-gran-reserva/w/9460527?year=2021"]},
+"2022 Château Tour Saint Christophe Grand Cru Classé (Saint-Émilion)":{"w":["93","17","https://www.wine-searcher.com/find/tour%2Bst%2Bchristoph%2Bemilion%2Bgrand%2Bcru%2Bbordeaux%2Bfrance/2022"],"v":["4.2","134","https://www.vivino.com/en/tour-saint-christophe-saint-emilion-grand-cru/w/1167795?year=2022"]},
+"2022 Château du Retout Cru Bourgeois (Haut-Médoc)":{"v":["4.0","179","https://www.vivino.com/en/retout-haut-medoc/w/1162245?year=2022"]},
+"2023 E. Guigal Rhône blend (Côtes du Rhône)":{"v":["3.8","566","https://www.vivino.com/en/e-guigal-cotes-du-rhone-rouge/w/7773?year=2023"],"w":["89","2","https://www.wine-searcher.com/find/e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance/2023"]},
+"2023 Delas Frères Saint-Esprit Rhône blend (Côtes du Rhône)":{"w":["90","7","https://www.wine-searcher.com/find/delas%2Bfreres%2Bst%2Besprit%2Bcote%2Bdu%2Brhone%2Bfrance/2023"]},
+"2023 Château de Saint Cosme Rhône blend (Côtes du Rhône)":{"w":["90","5","https://www.wine-searcher.com/find/de%2Bst%2Bcosme%2Bcote%2Bdu%2Brhone%2Bfrance/2023"],"v":["3.9","1862","https://www.vivino.com/en/chateau-de-saint-cosme-saint-cosme-cotes-du-rhone/w/981448?year=2023"]},
+"2023 Marc Brédif Cabernet Franc (Chinon)":{"v":["3.9","133","https://www.vivino.com/en/bredif-marc-chinon-rouge/w/1105395?year=2023"]},
+"2024 Paul Buisse Cabernet Franc (Chinon)":{"v":["3.7","47","https://www.vivino.com/en/paul-buisse-chinon/w/6192480?year=2024"]},
+"2020 Celler Pasanau Ceps Nous Garnacha (Priorat)":{"v":["4.0","113","https://www.vivino.com/en/pasanau-germans-sl-ceps-nous/w/1768954?year=2020"]},
+"2022 Marqués de Cáceres Crianza Tempranillo (Rioja)":{"v":["3.8","1339","https://www.vivino.com/en/bodegas-marques-de-caceres-crianza/w/10247?year=2022"],"w":["88","2","https://www.wine-searcher.com/find/marquis%2Bde%2Bcaceres%2Bcrianza%2Bdoca%2Brioja%2Balta%2Bspain/2022"]},
+"2022 Bodegas Ontañón Crianza Tempranillo (Rioja)":{"v":["3.8","74","https://www.vivino.com/en/ontanon-rioja-crianza/w/1271833?year=2022"]},
+"2022 Bodegas Burgo Viejo Crianza Tempranillo (Rioja)":{"v":["3.7","60","https://www.vivino.com/en/burgo-viejo-rioja-crianza/w/1287281?year=2022"]},
+"2022 Bodegas Ramón Bilbao Crianza Tempranillo (Rioja)":{"w":["88","8","https://www.wine-searcher.com/find/ramon%2Bbilbao%2Bcrianza%2Bdoca%2Brioja%2Balta%2Bspain/2022"],"v":["3.9","4948","https://www.vivino.com/en/ramon-bilbao-crianza-rioja/w/77021?year=2022"]},
+"2020 Bodegas Muriel Reserva Tempranillo (Rioja)":{"v":["3.8","92","https://www.vivino.com/en/muriel-reserva/w/2468363?year=2020"]},
+"2020 La Rioja Alta Viña Alberdi Reserva Tempranillo (Rioja)":{"v":["4.1","4531","https://www.vivino.com/en/la-rioja-alta-vina-alberdi-reserva/w/7976?year=2020"]},
+"2020 Beronia Reserva Tempranillo (Rioja)":{"v":["4.0","2897","https://www.vivino.com/en/beronia-rioja-reserva/w/1164695?year=2020"]},
+"2020 Monte Real Reserva Tempranillo (Rioja)":{"v":["3.9","382","https://www.vivino.com/en/monte-real-la-rioja-reserva/w/1576642?year=2020"]},
+"2023 Bodegas Altos de Torona Torre de Ermelo Albariño Albariño (Rías Baixas)":{"v":["3.7","34","https://www.vivino.com/en/altos-de-torona-torre-de-ermelo-albarino/w/1547212?year=2023"]},
+"2023 Lagar de Fornelos Lagar de Cervera Albariño (Rías Baixas)":{"v":["4.1","1084","https://www.vivino.com/en/lagar-de-cervera-albarino/w/1569801?year=2023"]},
+"2022 Precision Wine Cabernet Sauvignon (Napa Valley)":{"w":["89","4","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"]},
+"2023 Precision Cabernet Sauvignon (Napa Valley)":{"w":["88","5","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["3.9","519","https://www.vivino.com/en/precision-cabernet-sauvignon/w/3962552?year=2023"]},
+"2021 Precision Wine Cabernet Sauvignon (Napa Valley)":{"w":["88","5","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2021"]},
+"2022 Valravn Cabernet Sauvignon (Sonoma County)":{"w":["90","3","https://www.wine-searcher.com/find/valravn%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["3.9","117","https://www.vivino.com/en/valravn-cabernet-sauvignon/w/7337436?year=2022"]},
+"2022 Raeburn Cabernet Sauvignon (Sonoma County)":{"w":["89","3","https://www.wine-searcher.com/find/raeburn%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["3.9","743","https://www.vivino.com/en/raeburn-cabernet-sauvignon/w/11302624?year=2022"]},
+"2022 RouteStock Pinot Noir (Sonoma Coast)":{"v":["4.0","226","https://www.vivino.com/en/routestock-pinot-noir-route-116/w/5901923?year=2022"]},
+"2022 Director's Cut Pinot Noir (Sonoma Coast)":{"v":["4.0","483","https://www.vivino.com/en/francis-ford-coppola-winery-director-s-cut-pinot-noir/w/6275?year=2022"]},
+"2022 La Crema Pinot Noir (Sonoma Coast)":{"v":["3.9","2112","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2022"]},
+"2019 Alexander Valley Vineyards Sin Zin Zinfandel (Sonoma County)":{"v":["3.8","172","https://www.vivino.com/en/alexander-valley-vineyards-sin-zin-zinfandel/w/457?year=2019"],"w":["88","4","https://www.wine-searcher.com/find/alexandervalleyvineyards%2Bwetzel%2Bfmly%2Bestate%2Bsin%2Bzin%2Bzinfandel%2Balex%2Bvalley%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2019"]},
+"2023 Seghesio Zinfandel (Sonoma County)":{"w":["89","2","https://www.wine-searcher.com/find/seghesio%2Bfmly%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["4.0","403","https://www.vivino.com/en/seghesio-winery-sonoma-zinfandel/w/6369?year=2023"]},
+"2022 Valravn Zinfandel (Sonoma County)":{"w":["91","2","https://www.wine-searcher.com/find/valravn%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["4.0","323","https://www.vivino.com/en/valravn-old-vine-zinfandel/w/3934077?year=2022"]},
+"2023 Ravenswood Zinfandel (Dry Creek Valley)":{"w":["91","3","https://www.wine-searcher.com/find/raven%2Bwood%2Bzinfandel%2Bdry%2Bcreek%2Bvalley%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"]},
+"2021 Dry Creek Vineyard Heritage Vines Zinfandel (Sonoma County)":{"w":["90","4","https://www.wine-searcher.com/find/drycreekvineyard%2Bheritage%2Bvines%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2021"]},
+"2020 Dry Creek Vineyard Heritage Vines Zinfandel (Sonoma County)":{"w":["91","2","https://www.wine-searcher.com/find/drycreekvineyard%2Bheritage%2Bvines%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2020"]},
+"2023 Presqu'ile Winery Pinot Noir (Santa Barbara County)":{"v":["3.9","438","https://www.vivino.com/en/presquile-pinot-noir/w/1205384?year=2023"],"w":["90","4","https://www.wine-searcher.com/find/presqu%2Bile%2Bpinot%2Bnoir%2Bsanta%2Bbarbara%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2023"]},
+"2024 Presqu'ile Pinot Noir (Santa Barbara County)":{"w":["90","3","https://www.wine-searcher.com/find/presqu%2Bile%2Bpinot%2Bnoir%2Bsanta%2Bbarbara%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2024"],"v":["4.0","80","https://www.vivino.com/en/presquile-pinot-noir/w/1205384?year=2024"]},
+"2021 The Paring Pinot Noir (Santa Barbara County)":{"v":["3.8","76","https://www.vivino.com/en/the-paring-pinot-noir/w/1189750?year=2021"]},
+"2023 Maddalena Wines Cabernet Sauvignon (Paso Robles)":{"v":["3.9","89","https://www.vivino.com/en/maddalena-wines-cabernet-sauvignon/w/6860?year=2023"]},
+"2023 Textbook Cabernet Sauvignon (Paso Robles)":{"v":["4.0","467","https://www.vivino.com/en/textbook-cabernet-sauvignon/w/94097?year=2023"]},
+"2023 Smith & Hook Reserve Cabernet Sauvignon (Paso Robles)":{"w":["92","2","https://www.wine-searcher.com/find/smith%2Bhook%2Brsrv%2Bcab%2Bsauv%2Bpaso%2Brobles%2Bst%2Bluis%2Bobispo%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["4.0","63","https://www.vivino.com/en/smith-hook-reserve-cabernet-sauvignon/w/9119066?year=2023"]},
+"2023 Ken Wright Pinot Noir (Willamette Valley)":{"v":["4.1","1283","https://www.vivino.com/en/ken-wright-cellars-willamette-valley-pinot-noir/w/1200215?year=2023"]},
+"2021 Columbia Winery Merlot (Columbia Valley (WA))":{"v":["3.8","26","https://www.vivino.com/en/columbia-winery-merlot/w/5970?year=2021"]},
+"2019 Intrinsic Cabernet Sauvignon (Columbia Valley (WA))":{"v":["3.9","119","https://www.vivino.com/en/intrinsic-cabernet-sauvignon/w/4388561?year=2019"],"w":["90","3","https://www.wine-searcher.com/find/intrinsic%2Bcab%2Bsauv%2Bcolumbia%2Bvalley%2Bwashington%2Busa/2019"]},
+"2022 Substance Cs Cabernet Sauvignon (Columbia Valley (WA))":{"w":["91","4","https://www.wine-searcher.com/find/substance%2Bc%2Bs%2Bcab%2Bsauv%2Bcolumbia%2Bvalley%2Bwashington%2Busa/2022"]},
+"2022 Greenwing Cabernet Sauvignon (Columbia Valley (WA))":{"v":["3.9","526","https://www.vivino.com/en/greenwing-cabernet-sauvignon/w/7262487?year=2022"]},
+"2019 Kirkland Signature Barolo":{"w":["89","4","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2019"]},
+"2020 Kirkland Signature Barolo":{"w":["91","2","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2020"]},
+"2021 Kirkland Signature Barolo":{"w":["89","3","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2021"],"v":["3.8","658","https://www.vivino.com/en/kirkland-signature-barolo/w/8103001?year=2021"]},
+"2022 Kirkland Signature Barolo":{"w":["90","2","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2022"]},
+"2022 E. Guigal Côtes du Rhône":{"v":["3.8","1801","https://www.vivino.com/en/e-guigal-cotes-du-rhone-rouge/w/7773?year=2022"],"w":["89","9","https://www.wine-searcher.com/find/e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance/2022"]},
+"2023 Georges Duboeuf Nouveau (Beaujolais-Villages)":{"w":["87","2","https://www.wine-searcher.com/find/george%2Bduboeuf%2Bvillage%2Bnouveau%2Bbeaujolais%2Bfrance/2023"]},
+"2022 Château de Villegeorge":{"w":["89",null,"https://www.wine-searcher.com/find/villegeorge"]}}
+// Bottle scores only. The regional vintage chart never contributes to this score.
+const bands=[
+ [94,'Exceptional','purple'],[92,'Outstanding','green'],[90,'Excellent','blue'],
+ [88,'Very Good','yellow'],[85,'Good','orange']
+]
+const tierFor=points=>bands.find(([minimum])=>points>=minimum)
+const sourceKey=w=>(w.year||w.id.slice(-4))+' '+w.name
+function scoreWine(w,ratings=publicRatings[sourceKey(w)]||{}){
+ const parts=[]
+ function include(title,raw,url,points,weight,n){
+  if(!url||!Number.isFinite(points)||points<50||points>100||!(weight>0))return
+  parts.push({title,raw,url,points,weight,n})
+ }
+ if(w.points)include(w.critic,w.points+'/100',w.review,w.points,30)
+ if(ratings.w){
+  const [raw,n,url]=ratings.w
+  // When the direct critic may also be in the aggregate, discount one review.
+  const weight=parts.length?25*(n?1-1/Number(n):.5):25
+  include('Wine-Searcher',raw+'/100',url,Number(raw),weight,n&&n+' critic reviews')
+ }
+ for(const [code,name,base] of [['c','CellarTracker',25],['v','Vivino',20]]){
+  if(!ratings[code])continue
+  const [raw,n,url]=ratings[code],stars=code==='v'
+  const influence=Math.min(1,Number(String(n).replaceAll(',',''))/50)
+  include(name,raw+(stars?'/5':'/100'),url,stars?50+10*Number(raw):Number(raw),base*influence,n+' ratings')
+ }
+ if(!parts.length)return null
+ const total=parts.reduce((sum,s)=>sum+s.weight,0)
+ const mean=parts.reduce((sum,s)=>sum+s.points*s.weight,0)/total
+ // Round only the final score. Make displayed whole percentages sum to 100.
+ let acc=0,last=0
+ for(const part of parts){
+  acc+=part.weight
+  const rounded=Math.round(100*acc/total)
+  part.share=rounded-last
+  last=rounded
+ }
+ const points=Math.round((mean+1e-9)*10)/10
+ return {points,band:tierFor(points),parts}
+}
+const scoutPoints=w=>w.scout?.points??w.points??0
+const fitsTier=(w,f)=>!!w.scout?.band&&(!f.tier||w.scout.band[1]===f.tier)
+function scoutBadge(w){
+ const score=w?.scout
+ if(!score?.band)return ''
+ const [,name,color]=score.band
+ return `<span class="scout-chip ${color}" aria-label="Grape Scout Score ${score.points} out of 100, ${name}"><span class="scout-dot"></span>Scout <b>${score.points}</b> · ${name}</span>`
+}
+function scoreGuide(){
+ return `<details class="score-guide"><summary>How the Grape Scout Score works</summary>
+ <div class="tier-grid">${bands.map(([low,name,color],i)=>`<span class="${color}"><span class="scout-dot"></span>${name} <b>${low}–${i?bands[i-1][0]-.1:100}</b></span>`).join('')}</div>
+ <p>These are Grape Scout’s tiers for $12–$29 bottles. Gold vintage scores rate the region and year separately. Price only affects value ranking.</p>
+ <p>We match the exact wine and vintage. Base weights are 30% for the direct review (usually Wine Enthusiast), 25% for Wine-Searcher, 25% for CellarTracker and 20% for Vivino. CellarTracker is currently a link only and contributes no points.</p>
+ <p>Vivino stars convert to 50 plus 10 times the stars. For example, 4.0 becomes 90 points. Community ratings with fewer than 50 votes get proportionally less weight. When a direct review is present, we reduce Wine-Searcher’s weight by one critic’s share, or half if the count is unknown, to allow for overlap.</p>
+ <p>We divide by the total weight of available scores and round to one decimal. With one source you see that rating alone, converted if needed. Scores below 85 stay out of recommendations. Open the source count under a bottle to see the calculation.</p></details>`
+}
+
+function scored(w){
+ w.scout=scoreWine(w)
+ return !!w.scout?.band
+}
 const reviewPool=ratings.map(([id,year,name,points,price,ref])=>({
  id:String(id),key:id+'-'+year,year,name,points,price,
  review:ref.startsWith('https:')?ref+'/':'https://www.wineenthusiast.com/buying-guide/'+ref+'/',
  critic:ref.includes('costcowineblog')?'Costco Wine Blog':ref.includes('regalwine')?'James Suckling via Regal':'Wine Enthusiast'
-}))
+})).filter(scored)
 for(const b of bottles){
- if(!b.points)continue
+ if(!scored(b))continue
  const [id,y]=b.id.split('-')
  reviewPool.push({...b,id,key:b.id,year:+y})
 }
-const byBottle=(a,b)=>b.points-a.points||a.price-b.price||b.year-a.year||a.name.localeCompare(b.name)
+const byBottle=(a,b)=>scoutPoints(b)-scoutPoints(a)||a.price-b.price||b.year-a.year||a.name.localeCompare(b.name)
 // Use cents so price differences and ties are exact. The displayed score stays unchanged.
-const valueCents=w=>400*w.points-Math.round(100*w.price)
+const valueCents=w=>Math.round(400*scoutPoints(w))-Math.round(100*w.price)
 const byValue=(a,b)=>valueCents(b)-valueCents(a)||a.price-b.price||byBottle(a,b)
 function matchesStore(w,store){
  return !store||!!w.store&&(store==='All listings'||w.store.includes(store==='Exact year listed'?'Woods':store))
 }
 function candidates(r,f=filters){
- return reviewPool.filter(w=>w.key===r.key&&inBudget(w.price,f.price)&&matchesStore(w,f.store))
+ return reviewPool.filter(w=>w.key===r.key&&inBudget(w.price,f.price)&&matchesStore(w,f.store)&&fitsTier(w,f))
 }
 function firstOffer(r,f=filters){
- const local=r.b&&inBudget(r.b.price,f.price)&&matchesStore(r.b,f.store)
+ const local=r.b&&fitsTier(r.b,f)&&inBudget(r.b.price,f.price)&&matchesStore(r.b,f.store)
  if(local)return r.b
  return candidates(r,f).sort(byBottle)[0]
 }
@@ -782,7 +962,7 @@ const guideLimit=50
 function ranked(r,ranking='score',count=5){
  const compare=ranking==='value'?byValue:byBottle
  const relevant=r?[]:(mode==='hunt'?all:results()).map(v=>v.key)
- const pool=reviewPool.filter(w=>(r?w.id===r.id:relevant.includes(w.key))&&inBudget(w.price,filters.price)&&matchesStore(w,filters.store))
+ const pool=reviewPool.filter(w=>(r?w.id===r.id:relevant.includes(w.key))&&inBudget(w.price,filters.price)&&matchesStore(w,filters.store)&&fitsTier(w,filters))
  const exact=w=>!r||w.year===r.year
  pool.sort((a,b)=>Number(exact(b))-Number(exact(a))||compare(a,b))
  // Prefer separate labels over repeats of a producer's same wine in other years.
@@ -795,7 +975,9 @@ function ranked(r,ranking='score',count=5){
  return chosen.slice(0,count).sort((a,b)=>Number(exact(b))-Number(exact(a))||compare(a,b))
 }
 // Link by review URL, so reordering records cannot swap labels.
-const labelArt={"trapiche-2023-medalla-malbec-mendoza":["https://taafrl.vtexassets.com/arquivos/ids/162011/vinho-trapiche-medalla-malbec.jpg?v=638354980216170000","https://www.todovino.com.br/vinho-trapiche-medalla-malbec-750ml/p"],
+const labelArt={"koehler-winery-2024-maria-vista-pinot-noir-santa-barbara-county":"w_1471157",
+"savignola-paolina-2022-360-gran-selezione-sangiovese-chianti-classico":["https://static.wixstatic.com/media/63340e_d9a9cc6a4b9140918c64b6e27f8dae50~mv2.png","https://www.tavolovigneto.com/savignola?menu=copy-of-mombaruzzo-1897"],
+"trapiche-2023-medalla-malbec-mendoza":["https://taafrl.vtexassets.com/arquivos/ids/162011/vinho-trapiche-medalla-malbec.jpg?v=638354980216170000","https://www.todovino.com.br/vinho-trapiche-medalla-malbec-750ml/p"],
 "trivento-2023-golden-reserve-malbec-lujan-de-cuyo":["https://acdn-us.mitiendanube.com/stores/001/384/985/products/trivento-golden-reserve-malbec-1c86369b61532f7b8917558076685217-1024-1024.webp","https://enotek.com.ar/productos/trivento-golden-reserve-malbec-x-750cc/"],
 "argento-2023-estate-collection-malbec-mendoza":"w_1468371","terrazas-de-los-andes-2022-reserva-malbec-mendoza":["https://kentstreetcellars.com.au/cdn/shop/files/terrazas-tasting_1000x1000.jpg?v=1763691123","https://kentstreetcellars.com.au/products/terrazas-reserva-malbec-2022"],
 "bodega-septima-2023-septima-obra-reserva-malbec-mendoza":["https://www.vinoseleccion.co.uk/media/catalog/product/cache/b90ba092220af9da7027f1f4258d7e17/s/e/septima-malbec_4_5.jpg","https://www.vinoseleccion.co.uk/septima-obra-malbec-reserva-2023"],
@@ -986,23 +1168,6 @@ const labelArt={"trapiche-2023-medalla-malbec-mendoza":["https://taafrl.vtexasse
 "prati-2023-cabernet-sauvignon-sonoma-county":"w_1478176","kono-2024-sauvignon-blanc-marlborough":["https://images.squarespace-cdn.com/content/v1/62538dca2d7a7400e09fb9fb/29ec25a3-6a60-4ab5-9475-206419d527ee/Kono%2BWines%2BMarlborough%2BSauvignon%2BBlanc%2B-%2Bnew%2Blabel%2Bold%2Bcap%2B-%2BNV%2Bpng%2B%281%29.png","https://www.konowines.co.nz/our-future"],
 "https://www.woodswholesalewine.com/products/2023-maison-lenvoye-pinot-noir-willamette-valley-usa-750ml":["https://www.mrdwine.com/cdn/shop/files/MaisonL_EnvoyePinotNoir2023.png?v=1743064332&width=1080","https://www.mrdwine.com/products/maison-lenvoye-pinot-noir-willamette-valley-usa-2023-case-6x750ml"],
 "el-coto-2022-crianza-tempranillo-rioja":"w_1490583","louis-jadot-2023-beaujolais-villages":"w_1492221","barnard-griffin-2023-merlot-columbia-valley":"w_1486564","campo-viejo-2020-reserva-tempranillo-mazuelo-graciano-rioja":"w_1488489"}
-const publicRatings={"2021 Torres Altos Ibéricos Crianza":{"w":["89","2","https://www.wine-searcher.com/find/torres%2Balto%2Biberico%2Bcrianza%2Bdoca%2Brioja%2Bspain/2021"],
-"v":["4.0","1606","https://www.vivino.com/en/altos-ibericos-crianza/w/1759011?year=2021"],
-"n":"Raspberry, rose and a smoky finish"},"2023 La Crema Sonoma Coast":{"v":["4.0","1418","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2023"],
-"n":"Cherry, plum and a touch of orange"},"2023 Prati by Louis M. Martini":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bm%2Bmartini%2Bprati%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"]},"2024 Kono Sauvignon Blanc":{"v":["3.9","414","https://www.vivino.com/en/kono-sauvignon-blanc/w/1142645?year=2024"],
-"n":"Gooseberry and bright tropical citrus"},"2022 El Coto Crianza":{"v":["3.8","2070","https://www.vivino.com/en/el-coto-crianza/w/8619?year=2022"],
-"n":"Cherry with a vanilla edge"},"2023 Louis Jadot Beaujolais-Villages":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance/2023"]},"2021 True Myth Cabernet Sauvignon":{"v":["3.8","78","https://www.vivino.com/en/true-myth-cabernet-sauvignon/w/2497135?year=2021"],
-"n":"Cassis, dark berries and cedar"},"2023 Barnard Griffin Merlot":{"v":["3.9","27","https://www.vivino.com/en/barnard-griffin-winery-merlot/w/10572?year=2023"],
-"n":"Cherry, orange and dark chocolate"},"2022 Cafaggio Single Estate":{"v":["3.8","240","https://www.vivino.com/en/cafaggio-single-estate-chianti-classico-basilica-cafaggio/w/1983514?year=2022"],
-"n":"Black cherry and warm baking spices"},"2023 Barton & Guestier Terre d’Aubuis":{"v":["3.6","25","https://www.vivino.com/en/barton-guestier-terre-d-aubuis-touraine-sauvignon-blanc/w/12558962?year=2023"]},"2020 Campo Viejo Reserva":{"v":["3.8","1382","https://www.vivino.com/en/campo-viejo-reserva/w/1163217?year=2020"],
-"n":"Ripe plum and cherry"},"2023 Alamos Malbec":{"v":["3.8","6136","https://www.vivino.com/en/alamos-malbec/w/1879?year=2023"],
-"w":["88","3","https://www.wine-searcher.com/find/catena%2Balamos%2Bmalbec%2Bmendoza%2Bargentina/2023"],
-"n":"Black cherry with floral aromas"},"2021 La Universal Dido Red Red (Montsant)":{"v":["4.0","1127","https://www.vivino.com/en/venus-la-universal-dido-tinto/w/96855?year=2021"],
-"n":"Red berries and toasted oak"},"2023 Interpretation Cabernet Sauvignon (Sonoma County)":{"v":["3.9","45","https://www.vivino.com/en/interpretation-cabernet-sauvignon/w/13689476?year=2023"]},"2024 Jules Taylor Sauvignon Blanc (Marlborough)":{"v":["4.1","371","https://www.vivino.com/en/jules-taylor-sauvignon-blanc/w/1197292?year=2024"],
-"n":"Pink grapefruit and lemongrass"},"2024 Nautilus Estate Sauvignon Blanc (Marlborough)":{"v":["4.1","347","https://www.vivino.com/en/nautilus-estate-sauvignon-blanc/w/86751?year=2024"],
-"n":"Lime, elderflower and fresh herbs"},"2024 Whitehaven Sauvignon Blanc (Marlborough)":{"v":["4.0","1530","https://www.vivino.com/en/whitehaven-sauvignon-blanc/w/99603?year=2024"],
-"n":"Grapefruit with a flinty edge"},"2024 Spy Valley Wines Sauvignon Blanc (Marlborough)":{"v":["4.0","232","https://www.vivino.com/en/spy-valley-sauvignon-blanc/w/80650?year=2024"],
-"n":"Tropical fruit and a silky texture"}}
 function labelInfo(w){
  if(!w.review)return
  const id=w.review.replace('https://www.wineenthusiast.com/buying-guide/','').replace(/\/$/,'')
@@ -1038,21 +1203,25 @@ function enlarge(w){
  $('photo').showModal()
 }
 $('photo').onclick=e=>{if(e.target===$('photo')||e.target===$('backToWines'))$('photo').close()}
+const sourceCount=w=>w.scout.parts.length+(w.scout.parts.length===1?' source':' sources')
 function opinions(w){
- const year=w.year||w.id.slice(-4),title=year+' '+w.name
- const {w:critic,v:crowd,n:note}=publicRatings[title]||{}
+ const year=w.year||w.id.slice(-4)
+ const {w:critic,v:crowd,n:note,c:cellar}=publicRatings[sourceKey(w)]||{}
  const name=w.name==='La Crema Sonoma Coast'?w.name+' Pinot Noir':w.name
  const query=encodeURIComponent(year+' '+name.replace(/[()]/g,''))
- const badge=[crowd&&crowd[0]+'/5 Vivino',critic&&critic[0]+'/100 Wine-Searcher'].filter(Boolean).join(' · ')
- return `<details class="opinions"><summary>${badge||'Compare ratings'}</summary>
- ${crowd?link(crowd[2],'Vivino · '+crowd[0]+'/5 ('+crowd[1]+' ratings)'):link('https://www.vivino.com/search/wines?q='+query,'Search Vivino')}
+ const score=w.scout
+ const links=score?.parts.map(p=>`<div class="part">${link(p.url,p.title+' · '+p.raw)}<small>${p.n?p.n+' · ':''}${p.points} pts × ${p.share}%</small></div>`).join('')||''
+ return `<details class="opinions"><summary>${score?sourceCount(w)+' · '+(score.parts.length>1?'Score breakdown':'View rating'):'Check ratings'}</summary>
+ ${links}
+ ${score?`<div class="math">${score.parts.length>1?'Weighted score':'Single source'} · ${score.points}/100<br>December 2026 · weights shown rounded</div>`:''}
+ ${!crowd?link('https://www.vivino.com/search/wines?q='+query,'Search Vivino'):''}
  ${note?'<div>Vivino profile · '+note+'</div>':''}
- ${critic?link(critic[2],'Wine-Searcher · '+critic[0]+'/100 ('+critic[1]+' critics)'):link(ws+'find/'+(w.search||encodeURIComponent(normalize(name).replace(/ /g,'+')))+'/'+year,'Search Wine-Searcher')}
- ${link('https://www.cellartracker.com/list.asp?Table=List&szSearch='+query,'CellarTracker notes')}
- <div class="note">${badge?'Dec 2026 snapshot. ':''}Check the vintage on each site.</div></details>`
+ ${!critic?link(ws+'find/'+(w.search||encodeURIComponent(normalize(name).replaceAll(' ','+')))+'/'+year,'Search Wine-Searcher'):''}
+ ${!cellar?link('https://www.cellartracker.com/list.asp?Table=List&szSearch='+query,'CellarTracker notes'):''}
+ <div class="note">Check the vintage on each site.</div></details>`
 }
-// This index includes priced Michigan leads without a critic score as well.
-const scanPool=[...reviewPool,...bottles.filter(b=>!b.points&&inBudget(b.price)).map(b=>({...b,year:+b.id.slice(-4),key:b.id})),...skips.map(b=>({...b,skip:true,year:+b.id.slice(-4),key:b.id}))]
+
+const scanPool=reviewPool
 const generic=new Set(('the les des del las con los doc doca blanc red white tinto wine wines vino reserve reserva crianza gran roble rioja rhone bodega bodegas maison domaine chateau family winery cellars vineyards vineyard estate estates valley napa sonoma county coast central california oregon washington paso robles classico chianti merlot rioja tempranillo garnacha grenache pinot noir cabernet sauvignon syrah blend france spain malbec shiraz gamay riesling albarino sangiovese barolo grand cru selection single village villages cote cotes organic appellation original old vines ribera duero rouge grand brut france bordeaux riesling carmenere sauv limited special cuvee vintage sauvignon willamette marlborough milliliters alcohol product usa').split(' '))
 const wordsOf=s=>normalize(s).split(' ').filter(v=>v.length>=3&&!generic.has(v)&&!/^\d+$/.test(v))
 const identifiers=scanPool.map(w=>[...new Set(wordsOf(w.name.split(' (')[0]))])
@@ -1092,9 +1261,9 @@ function shelfMatches(text){
   const flavor=name.split(' ').filter(v=>['pinot','noir','merlot','sauvignon','cabernet','crianza','reserva','roble','blanc'].includes(v)&&body.split(' ').includes(v))
   hits.push({w,hit,extra,full,year,score:hit.length*5+extra.length*2+Number(full)*2+Number(year)*3+new Set(flavor).size})
  })
- hits.sort((a,b)=>b.score-a.score||Number(!!b.w.skip)-Number(!!a.w.skip)||(b.w.points||0)-(a.w.points||0))
+ hits.sort((a,b)=>b.score-a.score||scoutPoints(b.w)-scoutPoints(a.w))
  const identity=w=>w.name.includes('Guigal')?'guigal '+w.key.split('-')[0]:w.name.startsWith('La Crema')?'crema '+w.key.split('-')[0]:normalize(w.name)
- const options=hits.filter((h,i)=>hits.findIndex(x=>identity(x.w)===identity(h.w)&&x.w.skip===h.w.skip)===i&&!hits.some(x=>!h.full&&x.hit.length>h.hit.length&&h.hit.length&&h.hit.every(t=>x.hit.includes(t))))
+ const options=hits.filter((h,i)=>hits.findIndex(x=>identity(x.w)===identity(h.w))===i&&!hits.some(x=>!h.full&&x.hit.length>h.hit.length&&h.hit.length&&h.hit.every(t=>x.hit.includes(t))))
  return options.slice(0,12).map(h=>({...h,years,aligned:h.year&&years.length===1&&options.length===1&&h.full&&!h.extra.length}))
 }
 // The recognizer supplies words and their positions. Only the resulting text
@@ -1174,12 +1343,12 @@ function shelfResults(){
  $('matchList').innerHTML=hits.length?`<h3>Possible matches (${hits.length})</h3><p class="note">Compare the text with the bottle. Prices and ratings apply to the guide’s vintage.</p>`+hits.map(({w,text,aligned,year,years,full,extra})=>{
   const otherYear=years.length===1&&!year
   const detail=otherYear?'Read '+years[0]+' · different vintage':aligned?'Name and year found':!full||extra.length?'Partial name · check label':years.length?'Check which year belongs to this wine':'Year unread · check bottle'
-  return `<article class="match ${w.skip&&aligned?'danger':''}">
-  <div class="eyebrow">${w.skip&&aligned?'Skip list · ':''}${detail}</div>
+  return `<article class="match">
+  <div class="eyebrow">${detail}</div>
   <div class="read-label"><b>Label text</b> · ${escapeHTML(text)}</div>
-  <strong>${w.year} ${w.name}</strong><div class="note">${find(w.key)?.region||''} · ${w.price?'$'+w.price.toFixed(2)+' · ':''}${w.points?w.points+' bottle pts':'Michigan pick'}</div>
-  ${w.skip&&!aligned?'<div class="note">Only the listed '+w.year+' bottle is on the skip list.</div>':''}
-  <div>${w.skip?link(w.link,'Read the review'):opinions(w)}<button class="outline" data-open="${w.key}">View ${w.year} vintage</button></div></article>`
+  <strong>${w.year} ${w.name}</strong><div class="note">${find(w.key)?.region||''} · $${w.price.toFixed(2)}</div>
+  ${scoutBadge(w)}
+  <div>${opinions(w)}<button class="outline" data-open="${w.key}">View ${w.year} vintage</button></div></article>`
  }).join(''):'<p>No clear match in the guide. Check the spelling below or try a closer photo with the producer and year in focus.</p>'
  $('correction').open=!hits.length
 }
@@ -1263,7 +1432,7 @@ async function readShelf(file){
 function shelfDialog(){
  stopReading()
  show(`<div id="shelf"><div class="eyebrow">In the shop</div><h2 id="dialogTitle">Scan a shelf</h2>
- <p>I’ll read the words on each label and check them against the $12–$29 guide and skip list. For best results, frame two to four bottles straight on.</p>
+ <p>I’ll read the words on each label and check them against the $12–$29 wines rated 85 or higher. For best results, frame two to four bottles straight on.</p>
  <label class="primary">${icon('camera')} Choose a photo<input type="file" class="shelf-file" id="shelfFile" accept="image/*,.heic,.heif"></label>
  <button class="sample" id="sample">Try a sample shelf</button>
  <canvas id="preview" hidden></canvas><button hidden id="remove" class="clearphoto">Clear photo</button>
@@ -1281,11 +1450,11 @@ $('scan').onclick=shelfDialog
 $('modal').onclose=()=>{stopReading();if($('shelf'))$('content').innerHTML=''}
 
 function bottleRow(w,index,showRegion){
- const local=w.store?link(w.link,w.store):w.review.includes('regalwine')?link('https://vinoalert.com/wine/vignerons-de-buxy/mercurey/2022/','Price source'):''
+ const local=w.store?link(w.link,w.store):w.review?.includes('regalwine')?link('https://vinoalert.com/wine/vignerons-de-buxy/mercurey/2022/','Price source'):''
  return `<li class="bottle"><span class="rank">${index+1}</span>${labelButton(w)}<div>
- <div class="bottle-meta"><b>${w.year}</b> · ${w.points} bottle pts${showRegion?` · ${find(w.key).region}`:''}</div>
+ <div class="bottle-meta"><b>${w.year}</b>${showRegion?` · ${find(w.key).region}`:''}</div>
  <strong>${w.name}</strong>
- <div class="evidence">${link(w.review,w.critic)}${local?' · '+local:''}</div>${opinions(w)}
+ ${scoutBadge(w)}${opinions(w)}${local?'<div class="evidence">'+local+'</div>':''}
  </div><b class="cost">$${w.price.toFixed(2)}</b></li>`
 }
 function topWines(key,ranking='score'){
@@ -1305,12 +1474,12 @@ function topWines(key,ranking='score'){
  const choices=`<div class="${longList?'rank-nav':''}"><div role="group" aria-label="Bottle ranking" class="ranking-choice">
  <button data-top="${key}" data-ranking="score" aria-pressed="${!value}">Highest rated</button>
  <button data-top="${key}" data-ranking="value" aria-pressed="${value}">Best value</button>
- </div>${jump}</div><p class="rank-rule">${value?'One extra bottle point is worth $4. Lower prices win ties.':'Higher bottle scores come first. Lower prices win ties.'}</p>`
+ </div>${jump}</div><p class="rank-rule">${value?'One extra Scout point is worth $4. Lower prices win ties.':'Higher Grape Scout Scores come first. Lower prices win ties.'}</p>`
  const section=(title,wines,offset)=>`<h3 class="group-title">${title}</h3><ol class="wine-list">${wines.map((w,i)=>bottleRow(w,offset+i,!r)).join('')}</ol>`
- const missing=r&&!exact.length?`<p class="note">No reviewed ${r.year} bottles match this range${filters.store?' and store filter':''}.</p>`:''
+ const missing=r&&!exact.length?`<p class="note">No reviewed ${r.year} bottles match these filters.</p>`:''
  show(`${back}<div class="eyebrow">${label} · ${band}</div><h2 id="dialogTitle">${heading}</h2>
  ${r?vines(r):`<div class="note">${sub}</div>`}
- ${choices}
+ ${choices}${scoreGuide()}
  ${exact.length?section(r?r.year+' vintage':guide?(value?'Best value':'Highest rated')+' · '+list.length+(list.length===1?' wine':' wines'):'Best matches',exact,0):missing}
  ${others.length?section('Other vintages',others,exact.length):''}
  ${list.length<count?`<p class="note">Showing all ${list.length} matching ${list.length===1?'review':'reviews'}. Widen your filters for up to ${count} wines.</p>`:''}
@@ -1318,13 +1487,13 @@ function topWines(key,ranking='score'){
  ${guide?'<button class="outline" data-dismiss="true">Back to results</button>':r?`<button class="outline" data-open="${key}">Back to ${r.year} ${r.region}</button>`:''}`)
 }
 const all=regions.flatMap(r=>r.scores.map((score,index)=>{
- const year=2024-index,key=r.id+'-'+year,b=bottles.find(b=>b.id===key),warnings=skips.filter(w=>w.id===key)
- const names=normalize([r.country,r.region,r.grapes,r.aliases,year,r.white?'white':'red',b?.name,b?.store,...reviewPool.filter(w=>w.key===key).map(w=>w.name),...warnings.map(w=>w.name)].join(' '))
+ const year=2024-index,key=r.id+'-'+year,b=bottles.find(b=>b.id===key&&b.scout?.band),warnings=skips.filter(w=>w.id===key)
+ const names=normalize([r.country,r.region,r.grapes,r.aliases,year,r.white?'white':'red',b?.name,b?.store,...reviewPool.filter(w=>w.key===key).map(w=>w.name)].join(' '))
  return {...r,key,year,score,b,warnings,names,rank:b?bottles.indexOf(b):100}
 })).filter(r=>r.score||r.key==='170-2023')
 const find=key=>all.find(r=>r.key===key)
 const byRank=(a,b)=>a.rank-b.rank||b.score-a.score||b.year-a.year
-const sorts={featured:byRank,score:(a,b)=>b.score-a.score,desc:(a,b)=>b.year-a.year,asc:(a,b)=>a.year-b.year,region:(a,b)=>a.region.localeCompare(b.region),country:(a,b)=>a.country.localeCompare(b.country),price:(a,b)=>(firstOffer(a)?.price??Infinity)-(firstOffer(b)?.price??Infinity)}
+const sorts={featured:byRank,scout:(a,b)=>(firstOffer(b)?.scout?.points||0)-(firstOffer(a)?.scout?.points||0),score:(a,b)=>b.score-a.score,desc:(a,b)=>b.year-a.year,asc:(a,b)=>a.year-b.year,region:(a,b)=>a.region.localeCompare(b.region),country:(a,b)=>a.country.localeCompare(b.country),price:(a,b)=>(firstOffer(a)?.price??Infinity)-(firstOffer(b)?.price??Infinity)}
 const unique=a=>[...new Set(a)].sort((a,b)=>a.localeCompare(b))
 const fields={
  year:['Vintage',[2024,2023,2022,2021,2020,2019]],
@@ -1332,6 +1501,7 @@ const fields={
  region:['Region',['California','Oregon','Washington',...unique(regions.map(r=>r.region))]],
  grape:['Grape',unique(regions.flatMap(r=>r.grapes.split(', ')))],
  style:['Style',['Red','White']],
+ tier:['Grape Scout tier',bands.map(b=>b[1])],
  score:['Vintage score',['95+','93+','90+','Below 90']],
  price:['Bottle price',Object.keys(priceBands)],
  store:['Michigan leads',['All listings','Grand Rapids','Meijer','Woods Wholesale Wine','Exact year listed']]
@@ -1340,10 +1510,10 @@ function results(f=filters,scope=mode){
  const words=normalize($('search').value).split(' ').map(w=>w==='garnacha'?'grenache':w)
  return all.filter(r=>{
   if(scope==='hunt'&&r.rank>=6||scope==='skip'&&!r.warnings.length||scope==='saved'&&!saved.has(r.key))return false
-  if(!words.every(word=>r.names.includes(word)))return false
+  if(!words.every(word=>r.names.includes(word)||scope==='skip'&&r.warnings.some(w=>normalize(w.name).includes(word))))return false
   if(f.year&&r.year!==+f.year||f.region&&r.region!==f.region&&locationName(r)!==f.region||f.country&&r.country!==f.country||f.grape&&!r.grapes.split(', ').includes(f.grape)||f.style&&(r.white?'White':'Red')!==f.style)return false
   if(f.score&&(!r.score||(f.score==='Below 90'?r.score>=90:r.score<parseInt(f.score))))return false
-  if((f.price||f.store)&&!firstOffer(r,f))return false
+  if((f.price||f.store||f.tier)&&!firstOffer(r,f))return false
   return true
  }).sort((a,b)=>sorts[$('sort').value](a,b)||byRank(a,b))
 }
@@ -1354,14 +1524,14 @@ const locationName=r=>r.country==='United States'?(r.id==='200'?'Oregon':r.id===
 const vines=r=>`<div class="grape ${r.white?'white':''}">${r.grapes.replaceAll(', ',' · ')}</div>`
 function card(r){
  const b=firstOffer(r),{key,year,region,warnings}=r, on=saved.has(key), skip=mode==='skip'
- const alert=warnings.length? `<div class="caution">${warnings.length} ${warnings.length===1?'bottle':'bottles'} to skip</div>`:''
+ const alert=skip&&warnings.length? `<div class="caution">${warnings.length} ${warnings.length===1?'bottle':'bottles'} to skip</div>`:''
  const label=skip?warnings.map(w=>w.name).join(', '):b?.name||(r.score<90&&r.score?'Check the exact bottle':'Compare years')
  return `<article class="card">
  <div class="scene" style="background:${palettes[({'170':0,'118':1,'185':2,'171':3,'184':4,'160':5})[r.id]??Number(r.id)%6][0]}">${landscape(r)}<span class="year">${year}</span></div>
  <button class="save" data-save="${key}" aria-pressed="${on}" aria-label="${on?'Unsave':'Save'} ${year} ${region} ${r.grapes}"><i>${icon('bookmark')}</i></button>
  <div class="bio"><div><div class="country"><span>${flags[r.country]}</span>${locationName(r)}</div>
  <h3><button class="open" data-open="${key}" aria-label="${year} ${region}, ${r.grapes}">${region}</button></h3>${vines(r)}</div>${seal(r)}</div>
- <div class="foot">${skip?'<strong>84 pts</strong>':b?'<strong>$'+b.price.toFixed(2)+'</strong>':''}<span>${label}</span><i>${icon('arrow')}</i></div>${alert}</article>`
+ <div class="foot">${skip?'<strong>84 pts</strong>':b?'<strong>$'+b.price.toFixed(2)+'</strong>':''}<span>${label}</span><i>${icon('arrow')}</i></div>${!skip&&b?.scout?.band?`<div class="card-score">${scoutBadge(b)}<small>${sourceCount(b)}</small></div>`:''}${alert}</article>`
 }
 function render(){
  const list=results(),nf=Object.keys(filters).length
@@ -1396,15 +1566,15 @@ function details(key){
  const related=all.filter(x=>x.id===r.id)
  const heading=`<div class="eyebrow">${flags[r.country]} ${locationName(r)} · ${r.white?'White':'Red'}</div><div class="row"><div><h2 id="dialogTitle">${r.year} ${r.region}</h2>${vines(r)}</div>${seal(r)}</div>`
  const rating=score?`${link(chart,'Wine Enthusiast')} · ${r.region} ${r.scope} · ${score}/100`:`${link(consejo,'Rioja’s council')} rated this year Very Good. No numeric score is available in this chart.`
- const warning=warnings.length?`<div class="warning"><strong>Skip these ${r.year} labels</strong><p>Wine Enthusiast scored each bottle well below the vintage. Match the exact label and year.</p>${warnings.map(w=>link(w.link,w.name+' · '+w.points+' pts')).join('')}</div>`:''
+ const warning=mode==='skip'&&warnings.length?`<div class="warning"><strong>Skip these ${r.year} labels</strong><p>Wine Enthusiast scored each bottle well below the vintage. Match the exact label and year.</p>${warnings.map(w=>link(w.link,w.name+' · '+w.points+' pts')).join('')}</div>`:''
  const note=score&&score<90?'I’d check a bottle review before buying this year. ':r.year<2022?'For older bottles, ask about storage and check a recent review. ':''
  const years=`<h3>Compare years</h3><div class="years">${related.map(x=>`<button class="${x.key===key?'current':''}" data-open="${x.key}" aria-pressed="${x.key===key}">${x.year}<b>${x.score||'VG'}</b></button>`).join('')}</div>`
- const option=related.find(x=>x.b&&matchesStore(x.b,filters.store)&&inBudget(x.b.price,filters.price))
+ const option=related.find(x=>x.b&&fitsTier(x.b,filters)&&matchesStore(x.b,filters.store)&&inBudget(x.b.price,filters.price))
  const shop=b?`<hr><div class="eyebrow">Michigan shelf pick</div><h3>${b.name}</h3>
- ${b.points?`<div class="note">${link(b.review,b.points+' bottle pts · '+b.critic)}</div>`:''}
+ ${scoutBadge(b)}
  <p>${b.note}</p>${opinions(b)}<div class="links">${link(b.link,b.store+' · $'+b.price.toFixed(2))}${link(ws+'find/'+b.search+'/'+r.year,'Check '+r.year+' on Wine-Searcher')}</div>
  <p class="note">${b.store.includes('Woods')?'The listing names this vintage.':'The store lists this label. Confirm the year on the bottle.'} Price snapshot only. Confirm stock before heading out.</p>`:
- `<hr><p>No matching Michigan listing for this vintage. Check reviewed wines above or search for a local price.</p>${option?`<button class="outline" data-open="${option.key}">See the ${option.year} pick</button>`:''}<div class="links">${link(ws+'find/'+normalize(r.region+' '+r.grapes.split(',')[0]+' '+r.country).replaceAll(' ','%2B')+'/'+r.year,'Search Wine-Searcher for '+r.year)}</div>`
+ `<hr>${offer?`<div class="eyebrow">Top match · $${offer.price.toFixed(2)}</div><h3>${offer.name}</h3>${scoutBadge(offer)}${opinions(offer)}`:''}<p>No matching Michigan listing for this vintage. Check local prices before you head out.</p>${option?`<button class="outline" data-open="${option.key}">See the ${option.year} pick</button>`:''}<div class="links">${link(ws+'find/'+normalize(r.region+' '+r.grapes.split(',')[0]+' '+r.country).replaceAll(' ','%2B')+'/'+r.year,'Search Wine-Searcher for '+r.year)}</div>`
  show(heading+`<p class="note">${rating}</p>`+`<button class="top-five" data-top="${key}"><i>${icon('star')}</i>Show 5 top wines in this category</button>`+warning+`<p>${note}${r.tip}</p>`+years+shop+`<button class="primary" data-save="${key}"><i>${icon('bookmark')}</i>${saved.has(key)?'Remove from saved':'Save this vintage'}</button>`)
 }
 function filterDialog(){
@@ -1422,12 +1592,12 @@ function filterDialog(){
  update()
 }
 function help(){
- show(`<h2 id="dialogTitle">How to scout</h2>
+ show(`<h2 id="dialogTitle">How to scout</h2>${scoreGuide()}
  <h3>Start with the year</h3><p>The gold number rates a region and style in a particular year. Tap a card to see the exact category and compare years. Grapes on broad regional entries are examples.</p>
  <p>${link(chart,'Wine Enthusiast’s 2026 chart')} covers the ratings shown here. The guide selects 2019–2024 vintages. Rioja 2023 uses ${link(consejo,'the council’s Very Good rating')} (VG) and sorts after numeric scores.</p>
  <h3>Match the bottle</h3><p>Top picks favor Spanish, French and California reds, plus a crisp white, at $12–$29. Open a vintage and tap Show 5 top wines to compare reviewed bottles from that region and style. Search checks the entire guide. Use the skip list for selected bottles rated 84 or below by Wine Enthusiast. A missing review doesn’t tell you how a bottle tastes.</p>
  <p>Prices are examples from retailer pages checked December 2026. Check the label, store and year. External links need internet access.</p>
- <h3>Best Bang for Your Buck</h3><p>Both rankings show up to 50 wines. Each favors different labels before including more vintages of the same wine. Use the numbered ranges to jump down the list.</p><p>Best value treats each extra bottle point as worth $4. A 92-point bottle at $15 outranks a 93-point bottle at $25. Switch to Highest rated to compare scores alone. The home shortcut checks the full guide. Filtering narrows the list, and opening a vintage puts that year first.</p>
+ <h3>Best Bang for Your Buck</h3><p>Both rankings show up to 50 wines. Each favors different labels before including more vintages of the same wine. Use the numbered ranges to jump down the list.</p><p>Best value treats each extra Scout point as worth $4. A 92-point bottle at $15 outranks a 93-point bottle at $25. Switch to Highest rated to compare scores alone. The home shortcut checks the full guide. Filtering narrows the list, and opening a vintage puts that year first.</p>
  <h3>Take it with you</h3><p>Saved vintages live in this browser on this device. For quick access on iPhone, open in Safari and choose Share → Add to Home Screen. Visit once online before going offline.</p>
  <div class="links">${link(ws+'vintage-chart','Explore Wine-Searcher’s chart')}</div>`)
 }
