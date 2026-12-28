@@ -271,6 +271,20 @@ body:has(dialog[open]){overflow:hidden}
  .card-score small{font-size:11px}
  .bottle .scout-chip{font-size:11px;padding:5px 6px;gap:3px}
 }
+
+.weights{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;border-block:1px dashed var(--line);padding:12px 0;line-height:1.4}
+.weights b{color:var(--wine);font-variant-numeric:tabular-nums}
+.weights small{font-size:13px;color:var(--muted)}
+.score-guide h4{margin:18px 0 8px;font-size:15px}
+.card-score{gap:5px 8px}
+.card-score small{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.35}
+.coverage{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin-right:3px}
+.coverage i{width:4px;height:10px;border-radius:2px;background:currentColor;opacity:.18}
+.coverage i.on{opacity:.95}
+.opinions summary{line-height:1.45}
+.opinions summary .howmany{display:block;font-size:12px;font-weight:500;padding-left:14px;color:var(--muted)}
+.opinions .excluded{font-size:12px;line-height:1.5;color:var(--muted);padding:4px 0}
+@media(max-width:590px){.card-score small{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -781,97 +795,148 @@ function inBudget(price,band){
  const [min,max]=priceBands[band]||[12,29]
  return price>=min&&price<=max
 }
-const publicRatings={"2021 Torres Altos Ibéricos Crianza":{"w":["89","2","https://www.wine-searcher.com/find/torres%2Balto%2Biberico%2Bcrianza%2Bdoca%2Brioja%2Bspain/2021"],"v":["4.0","1606","https://www.vivino.com/en/altos-ibericos-crianza/w/1759011?year=2021"],"n":"Raspberry, rose and a smoky finish"},
+const publicRatings={"2021 Torres Altos Ibéricos Crianza":{"w":["89","2","https://www.wine-searcher.com/find/torres%2Balto%2Biberico%2Bcrianza%2Bdoca%2Brioja%2Bspain/2021"],"v":["4.0","1606","https://www.vivino.com/en/altos-ibericos-crianza/w/1759011?year=2021"],"n":"Raspberry, rose and a smoky finish","s":[89,"https://www.wine.com/product/familia-torres-altos-ibericos-crianza-2021/3145555"],"j":[90,"https://www.wine.com/product/familia-torres-altos-ibericos-crianza-2021/3145555"]},
 "2023 La Crema Sonoma Coast":{"v":["4.0","1418","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2023"],"n":"Cherry, plum and a touch of orange"},
 "2023 Prati by Louis M. Martini":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bm%2Bmartini%2Bprati%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"]},
-"2024 Kono Sauvignon Blanc":{"v":["3.9","414","https://www.vivino.com/en/kono-sauvignon-blanc/w/1142645?year=2024"],"n":"Gooseberry and bright tropical citrus","w":["89","2","https://www.wine-searcher.com/find/koon%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
-"2022 El Coto Crianza":{"v":["3.8","2070","https://www.vivino.com/en/el-coto-crianza/w/8619?year=2022"],"n":"Cherry with a vanilla edge","w":["86","4","https://www.wine-searcher.com/find/el%2Bcoto%2Bcrianza%2Bdoca%2Brioja%2Balavesa%2Bspain/2022"]},
+"2024 Kono Sauvignon Blanc":{"v":["3.9","414","https://www.vivino.com/en/kono-sauvignon-blanc/w/1142645?year=2024"],"n":"Gooseberry and bright tropical citrus","w":["89","2","https://www.wine-searcher.com/find/koon%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"],"s":[89,"https://sterlinggrapesandgrains.com/shop/product/kono-sauvignon-blanc/56ca54507562752ed5b70400?option-id=7cf5bb294963baa3e981b73a7686ec56c6e94843fb31bbb9379cdc0e1590a1d4"]},
+"2022 El Coto Crianza":{"v":["3.8","2070","https://www.vivino.com/en/el-coto-crianza/w/8619?year=2022"],"n":"Cherry with a vanilla edge","w":["86","4","https://www.wine-searcher.com/find/el%2Bcoto%2Bcrianza%2Bdoca%2Brioja%2Balavesa%2Bspain/2022"],"s":[87,"https://www.winedeals.com/wine/red-wine/tempranillo/el-coto-rioja-crianza-750-ml-78330.html"],"j":[88,"https://www.winedeals.com/wine/red-wine/tempranillo/el-coto-rioja-crianza-750-ml-78330.html"]},
 "2023 Louis Jadot Beaujolais-Villages":{"w":["88","4","https://www.wine-searcher.com/find/louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance/2023"],"v":["3.8","620","https://www.vivino.com/en/louis-jadot-beaujolais-villages/w/1789356?year=2023"]},
 "2021 True Myth Cabernet Sauvignon":{"v":["3.8","78","https://www.vivino.com/en/true-myth-cabernet-sauvignon/w/2497135?year=2021"],"n":"Cassis, dark berries and cedar"},
 "2023 Barnard Griffin Merlot":{"v":["3.9","27","https://www.vivino.com/en/barnard-griffin-winery-merlot/w/10572?year=2023"],"n":"Cherry, orange and dark chocolate"},
-"2022 Cafaggio Single Estate":{"v":["3.8","240","https://www.vivino.com/en/cafaggio-single-estate-chianti-classico-basilica-cafaggio/w/1983514?year=2022"],"n":"Black cherry and warm baking spices"},
+"2022 Cafaggio Single Estate":{"v":["3.8","240","https://www.vivino.com/en/cafaggio-single-estate-chianti-classico-basilica-cafaggio/w/1983514?year=2022"],"n":"Black cherry and warm baking spices","j":[92,"https://www.wine.com/product/cafaggio-chianti-classico-basilica-cafaggio-single-estate-2022/2919859"]},
 "2023 Barton & Guestier Terre d’Aubuis":{"v":["3.6","25","https://www.vivino.com/en/barton-guestier-terre-d-aubuis-touraine-sauvignon-blanc/w/12558962?year=2023"]},
 "2020 Campo Viejo Reserva":{"v":["3.8","1382","https://www.vivino.com/en/campo-viejo-reserva/w/1163217?year=2020"],"n":"Ripe plum and cherry"},
-"2023 Alamos Malbec":{"v":["3.8","6136","https://www.vivino.com/en/alamos-malbec/w/1879?year=2023"],"w":["88","3","https://www.wine-searcher.com/find/catena%2Balamos%2Bmalbec%2Bmendoza%2Bargentina/2023"],"n":"Black cherry with floral aromas"},
-"2021 La Universal Dido Red Red (Montsant)":{"v":["4.0","1127","https://www.vivino.com/en/venus-la-universal-dido-tinto/w/96855?year=2021"],"n":"Red berries and toasted oak"},
+"2023 Alamos Malbec":{"v":["3.8","6136","https://www.vivino.com/en/alamos-malbec/w/1879?year=2023"],"w":["88","3","https://www.wine-searcher.com/find/catena%2Balamos%2Bmalbec%2Bmendoza%2Bargentina/2023"],"n":"Black cherry with floral aromas","j":[91,"https://www.getwinesdirect.com/red-wines/Alamos-Argentina-Malbec-2023"]},
+"2021 La Universal Dido Red Red (Montsant)":{"v":["4.0","1127","https://www.vivino.com/en/venus-la-universal-dido-tinto/w/96855?year=2021"],"n":"Red berries and toasted oak","s":[91,"https://www.wine.com/product/venus-la-universal-dido-red-blend-2021/1405386"]},
 "2023 Interpretation Cabernet Sauvignon (Sonoma County)":{"v":["3.9","45","https://www.vivino.com/en/interpretation-cabernet-sauvignon/w/13689476?year=2023"]},
-"2024 Jules Taylor Sauvignon Blanc (Marlborough)":{"v":["4.1","371","https://www.vivino.com/en/jules-taylor-sauvignon-blanc/w/1197292?year=2024"],"n":"Pink grapefruit and lemongrass","w":["92","8","https://www.wine-searcher.com/find/jules%2Btaylor%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
-"2024 Nautilus Estate Sauvignon Blanc (Marlborough)":{"v":["4.1","347","https://www.vivino.com/en/nautilus-estate-sauvignon-blanc/w/86751?year=2024"],"n":"Lime, elderflower and fresh herbs"},
-"2024 Whitehaven Sauvignon Blanc (Marlborough)":{"v":["4.0","1530","https://www.vivino.com/en/whitehaven-sauvignon-blanc/w/99603?year=2024"],"n":"Grapefruit with a flinty edge"},
-"2024 Spy Valley Wines Sauvignon Blanc (Marlborough)":{"v":["4.0","232","https://www.vivino.com/en/spy-valley-sauvignon-blanc/w/80650?year=2024"],"n":"Tropical fruit and a silky texture","w":["90","4","https://www.wine-searcher.com/find/spy%2Bvalley%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
-"2023 Trapiche Medalla Malbec (Mendoza)":{"v":["4.1","279","https://www.vivino.com/en/trapiche-medalla-malbec-mendoza-red-wine-v/w/5662688?year=2023"],"w":["90","5","https://www.wine-searcher.com/find/trapiche%2Bmedalla%2Bmalbec%2Buco%2Bvalley%2Bmendoza%2Bargentina/2023"]},
-"2023 Trivento Golden Reserve Malbec (Luján de Cuyo)":{"w":["91","7","https://www.wine-searcher.com/find/trivento%2Bgolden%2Brsrv%2Bmalbec%2Blujan%2Bde%2Bcuyo%2Bmendoza%2Bargentina/2023"],"v":["4.0","1799","https://www.vivino.com/en/trivento-golden-reserve-malbec/w/14372?year=2023"]},
-"2022 Terrazas de Los Andes Reserva Malbec (Mendoza)":{"v":["3.8","2312","https://www.vivino.com/en/terrazas-de-los-andes-reserva-malbec/w/3482?year=2022"]},
-"2023 Bodega Septima Septima Obra Reserva Malbec (Mendoza)":{"v":["3.9","264","https://www.vivino.com/en/septima-obra-reserva-malbec/w/7567308?year=2023"]},
-"2023 Antigal UNO Malbec (Mendoza)":{"v":["3.9","979","https://www.vivino.com/en/antigal-winery-estates-uno-malbec/w/1110421?year=2023"]},
+"2024 Jules Taylor Sauvignon Blanc (Marlborough)":{"v":["4.1","371","https://www.vivino.com/en/jules-taylor-sauvignon-blanc/w/1197292?year=2024"],"n":"Pink grapefruit and lemongrass","w":["92","8","https://www.wine-searcher.com/find/jules%2Btaylor%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"],"j":[91,"https://dreyfusashby.com/wp-content/uploads/2025/09/SB-24-TECH.pdf#page=1"],"s":[90,"https://dreyfusashby.com/wp-content/uploads/2025/09/SB-24-TECH.pdf#page=1"]},
+"2024 Nautilus Estate Sauvignon Blanc (Marlborough)":{"v":["4.1","347","https://www.vivino.com/en/nautilus-estate-sauvignon-blanc/w/86751?year=2024"],"n":"Lime, elderflower and fresh herbs","j":[91,"https://www.wine.com/product/nautilus-marlborough-sauvignon-blanc-2024/3346259"],"s":[89,"https://www.wine.com/product/nautilus-marlborough-sauvignon-blanc-2024/3346259"]},
+"2024 Whitehaven Sauvignon Blanc (Marlborough)":{"v":["4.0","1530","https://www.vivino.com/en/whitehaven-sauvignon-blanc/w/99603?year=2024"],"n":"Grapefruit with a flinty edge","s":[90,"https://www.wine.com/product/whitehaven-sauvignon-blanc-2024/3173057"]},
+"2024 Spy Valley Wines Sauvignon Blanc (Marlborough)":{"v":["4.0","232","https://www.vivino.com/en/spy-valley-sauvignon-blanc/w/80650?year=2024"],"n":"Tropical fruit and a silky texture","w":["90","4","https://www.wine-searcher.com/find/spy%2Bvalley%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"],"j":[91,"https://www.wine.com/product/spy-valley-sauvignon-blanc-2024/3663886"]},
+"2023 Trapiche Medalla Malbec (Mendoza)":{"v":["4.1","279","https://www.vivino.com/en/trapiche-medalla-malbec-mendoza-red-wine-v/w/5662688?year=2023"],"w":["90","5","https://www.wine-searcher.com/find/trapiche%2Bmedalla%2Bmalbec%2Buco%2Bvalley%2Bmendoza%2Bargentina/2023"],"j":[92,"https://www.wine.com/product/trapiche-medalla-malbec-2023/3901641"],"s":[90,"https://www.wine.com/product/trapiche-medalla-malbec-2023/3901641"]},
+"2023 Trivento Golden Reserve Malbec (Luján de Cuyo)":{"w":["91","7","https://www.wine-searcher.com/find/trivento%2Bgolden%2Brsrv%2Bmalbec%2Blujan%2Bde%2Bcuyo%2Bmendoza%2Bargentina/2023"],"v":["4.0","1799","https://www.vivino.com/en/trivento-golden-reserve-malbec/w/14372?year=2023"],"j":[93,"https://www.binnys.com/wine/red-wines/malbec/trivento-golden-reserve-malbec-178565/"],"d":[95,"https://awards.decanter.com/DWWA/any/wines/772473"]},
+"2022 Terrazas de Los Andes Reserva Malbec (Mendoza)":{"v":["3.8","2312","https://www.vivino.com/en/terrazas-de-los-andes-reserva-malbec/w/3482?year=2022"],"j":[93,"https://www.wine.com/product/terrazas-de-los-andes-reserva-malbec-2022/2335710"],"s":[91,"https://vineriawine.com/product/terrazas-reserva-malbec/"]},
+"2023 Bodega Septima Septima Obra Reserva Malbec (Mendoza)":{"v":["3.9","264","https://www.vivino.com/en/septima-obra-reserva-malbec/w/7567308?year=2023"],"d":[90,"https://www.vinoseleccion.com/septima-obra-malbec-reserva-2023"],"j":[90,"https://www.vinoseleccion.com/septima-obra-malbec-reserva-2023"]},
+"2023 Antigal UNO Malbec (Mendoza)":{"v":["3.9","979","https://www.vivino.com/en/antigal-winery-estates-uno-malbec/w/1110421?year=2023"],"j":[88,"https://www.binnys.com/wine/red-wines/malbec/antigal-malbec-uno-169365/"]},
 "2023 Finca El Origen Reserva Malbec (Uco Valley)":{"v":["4.1","98","https://www.vivino.com/en/finca-el-origen-reserva-malbec/w/74577?year=2023"]},
-"2022 Montes Alpha Carmenere (Colchagua Valley)":{"v":["4.2","1212","https://www.vivino.com/en/montes-montes-alpha-carmenere-colchagua-valley/w/71304?year=2022"],"w":["91","6","https://www.wine-searcher.com/find/montes%2Balpha%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"]},
-"2023 Georges Duboeuf Beaujolais-Villages":{"v":["3.6","445","https://www.vivino.com/en/georges-duboeuf-beaujolais-villages/w/79407?year=2023"]},
+"2022 Montes Alpha Carmenere (Colchagua Valley)":{"v":["4.2","1212","https://www.vivino.com/en/montes-montes-alpha-carmenere-colchagua-valley/w/71304?year=2022"],"w":["91","6","https://www.wine-searcher.com/find/montes%2Balpha%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"],"j":[92,"https://www.wine.com/product/montes-alpha-series-carmenere-2022/4129836"],"s":[90,"https://www.wine.com/product/montes-alpha-series-carmenere-2022/4129836"]},
+"2023 Georges Duboeuf Beaujolais-Villages":{"v":["3.6","445","https://www.vivino.com/en/georges-duboeuf-beaujolais-villages/w/79407?year=2023"],"j":[90,"https://www.wine.com/product/duboeuf-beaujolais-villages-2023/2774968"]},
 "2022 Louis Jadot Beaujolais-Villages":{"w":["87","2","https://www.wine-searcher.com/find/louis%2Bjadot%2Bbeaujolais%2Bvillage%2Bfrance/2022"]},
-"2022 Lornano Sangiovese (Chianti Classico)":{"v":["4.0","79","https://www.vivino.com/en/lornano-chianti-classico/w/1575748?year=2022"]},
-"2022 Tesoro della Regina Sangiovese (Chianti Classico)":{"v":["3.8","299","https://www.vivino.com/en/tesoro-della-regina-chianti-classico/w/2707255?year=2022"]},
-"2023 Castello di Monsanto Sangiovese (Chianti Classico)":{"v":["4.0","181","https://www.vivino.com/en/castello-di-monsanto-chianti-classico/w/1155258?year=2023"]},
+"2022 Lornano Sangiovese (Chianti Classico)":{"v":["4.0","79","https://www.vivino.com/en/lornano-chianti-classico/w/1575748?year=2022"],"j":[93,"https://www.wine.com/product/lornano-chianti-classico-2022/4129262"],"d":[88,"https://awards.decanter.com/dwwa/any/wines/764012"]},
+"2022 Tesoro della Regina Sangiovese (Chianti Classico)":{"v":["3.8","299","https://www.vivino.com/en/tesoro-della-regina-chianti-classico/w/2707255?year=2022"],"j":[91,"https://www.totalwine.com/wine/red-wine/sangiovese/tesoro-della-regina-chianti-classico/p/130283750"]},
+"2023 Castello di Monsanto Sangiovese (Chianti Classico)":{"v":["4.0","181","https://www.vivino.com/en/castello-di-monsanto-chianti-classico/w/1155258?year=2023"],"j":[93,"https://www.klwines.com/products/details/1965128"],"s":[90,"https://www.klwines.com/products/details/1965128"]},
 "2023 Auntsfield Single Vineyard Sauvignon Blanc (Marlborough)":{"v":["4.1","465","https://www.vivino.com/en/auntsfield-single-vineyard-sauvignon-blanc/w/1291235?year=2023"]},
-"2024 Babich Black Label Sauvignon Blanc (Marlborough)":{"v":["4.0","769","https://www.vivino.com/en/babich-wines-limited-black-label-sauvignon-blanc/w/2002401?year=2024"],"w":["89","5","https://www.wine-searcher.com/find/babich%2Bblack%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"]},
+"2024 Babich Black Label Sauvignon Blanc (Marlborough)":{"v":["4.0","769","https://www.vivino.com/en/babich-wines-limited-black-label-sauvignon-blanc/w/2002401?year=2024"],"w":["89","5","https://www.wine-searcher.com/find/babich%2Bblack%2Bsauv%2Bblanc%2Bmarlborough%2Bnew%2Bzealand/2024"],"j":[91,"https://www.wine.com/product/babich-black-label-sauvignon-blanc-2024/4125591"]},
 "2024 Protos Roble Tempranillo (Ribera del Duero)":{"v":["3.9","1603","https://www.vivino.com/en/protos-roble/w/1132737?year=2024"]},
-"2023 Protos Roble Tempranillo (Ribera del Duero)":{"v":["3.9","3477","https://www.vivino.com/en/protos-roble/w/1132737?year=2023"]},
+"2023 Protos Roble Tempranillo (Ribera del Duero)":{"v":["3.9","3477","https://www.vivino.com/en/protos-roble/w/1132737?year=2023"],"d":[92,"https://www.bodeboca.it/vino/protos-roble-2023"]},
 "2020 Viña Mayor Tinto Roble Tempranillo (Ribera del Duero)":{"v":["3.9","52","https://www.vivino.com/en/es-vina-mayor-ribera-del-duero-tinto-roble/w/1129480?year=2020"]},
 "2020 Kirkland Signature Cabernet Sauvignon (Napa Valley)":{"v":["3.8","784","https://www.vivino.com/en/kirkland-signature-napa-valley-cabernet-sauvignon/w/9415352?year=2020"]},
-"2022 Thomas Goss Shiraz (McLaren Vale)":{"v":["3.7","57","https://www.vivino.com/en/thomas-goss-shiraz/w/1318315?year=2022"]},
+"2022 Thomas Goss Shiraz (McLaren Vale)":{"v":["3.7","57","https://www.vivino.com/en/thomas-goss-shiraz/w/1318315?year=2022"],"j":[91,"https://www.wine.com/product/thomas-goss-shiraz-2022/4003812"]},
 "2021 Thistledown Cunning Plan Shiraz (McLaren Vale)":{"v":["4.0","97","https://www.vivino.com/en/thistledown-cunning-plan-shiraz/w/7712387?year=2021"]},
 "2022 Emiliana 57 Rocas Carmenere (Colchagua Valley)":{"w":["93","3","https://www.wine-searcher.com/find/emiliana%2B57%2Broucas%2Blos%2Brobles%2Bestate%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"]},
 "2022 Casa Silva S7 Carmenere (Colchagua Valley)":{"w":["92","6","https://www.wine-searcher.com/find/casa%2Bsilva%2Bs%2Bseven%2Bsingle%2Bblock%2Bcarmenere%2Blos%2Blingue%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2022"],"v":["4.2","151","https://www.vivino.com/en/casa-silva-s7-single-block-los-lingues-carmenere/w/8550011?year=2022"]},
-"2021 Los Vascos Cromas Gran Reserva Carmenère (Colchagua Valley)":{"w":["89","3","https://www.wine-searcher.com/find/los%2Bvascos%2Bcromas%2Bgrand%2Brsrv%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2021"],"v":["3.9","380","https://www.vivino.com/en/los-vascos-cromas-carmenere-gran-reserva/w/9460527?year=2021"]},
-"2022 Château Tour Saint Christophe Grand Cru Classé (Saint-Émilion)":{"w":["93","17","https://www.wine-searcher.com/find/tour%2Bst%2Bchristoph%2Bemilion%2Bgrand%2Bcru%2Bbordeaux%2Bfrance/2022"],"v":["4.2","134","https://www.vivino.com/en/tour-saint-christophe-saint-emilion-grand-cru/w/1167795?year=2022"]},
-"2022 Château du Retout Cru Bourgeois (Haut-Médoc)":{"v":["4.0","179","https://www.vivino.com/en/retout-haut-medoc/w/1162245?year=2022"]},
-"2023 E. Guigal Rhône blend (Côtes du Rhône)":{"v":["3.8","566","https://www.vivino.com/en/e-guigal-cotes-du-rhone-rouge/w/7773?year=2023"],"w":["89","2","https://www.wine-searcher.com/find/e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance/2023"]},
-"2023 Delas Frères Saint-Esprit Rhône blend (Côtes du Rhône)":{"w":["90","7","https://www.wine-searcher.com/find/delas%2Bfreres%2Bst%2Besprit%2Bcote%2Bdu%2Brhone%2Bfrance/2023"]},
-"2023 Château de Saint Cosme Rhône blend (Côtes du Rhône)":{"w":["90","5","https://www.wine-searcher.com/find/de%2Bst%2Bcosme%2Bcote%2Bdu%2Brhone%2Bfrance/2023"],"v":["3.9","1862","https://www.vivino.com/en/chateau-de-saint-cosme-saint-cosme-cotes-du-rhone/w/981448?year=2023"]},
+"2021 Los Vascos Cromas Gran Reserva Carmenère (Colchagua Valley)":{"w":["89","3","https://www.wine-searcher.com/find/los%2Bvascos%2Bcromas%2Bgrand%2Brsrv%2Bcarmenere%2Bcolchagua%2Bvalley%2Brapel%2Bchile/2021"],"v":["3.9","380","https://www.vivino.com/en/los-vascos-cromas-carmenere-gran-reserva/w/9460527?year=2021"],"s":[89,"https://www.wine.com/product/los-vascos-cromas-gran-reserva-carmenere-2021/2439394"]},
+"2022 Château Tour Saint Christophe Grand Cru Classé (Saint-Émilion)":{"w":["93","17","https://www.wine-searcher.com/find/tour%2Bst%2Bchristoph%2Bemilion%2Bgrand%2Bcru%2Bbordeaux%2Bfrance/2022"],"v":["4.2","134","https://www.vivino.com/en/tour-saint-christophe-saint-emilion-grand-cru/w/1167795?year=2022"],"j":[96,"https://www.wine.com/product/chateau-tour-saint-christophe-2022/4132109"],"d":[94,"https://www.wine.com/product/chateau-tour-saint-christophe-2022/4132109"]},
+"2022 Château du Retout Cru Bourgeois (Haut-Médoc)":{"v":["4.0","179","https://www.vivino.com/en/retout-haut-medoc/w/1162245?year=2022"],"s":[92,"https://weine-spirituosen-spies.de/2022-Chateau-du-Retout-AOC-Haut-Medoc/6202-22"],"j":[91,"https://weine-spirituosen-spies.de/2022-Chateau-du-Retout-AOC-Haut-Medoc/6202-22"]},
+"2023 E. Guigal Rhône blend (Côtes du Rhône)":{"v":["3.8","566","https://www.vivino.com/en/e-guigal-cotes-du-rhone-rouge/w/7773?year=2023"],"w":["89","2","https://www.wine-searcher.com/find/e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance/2023"],"s":[90,"https://www.wine.com/product/e-guigal-cotes-du-rhone-rouge-2023/4128488"]},
+"2023 Delas Frères Saint-Esprit Rhône blend (Côtes du Rhône)":{"w":["90","7","https://www.wine-searcher.com/find/delas%2Bfreres%2Bst%2Besprit%2Bcote%2Bdu%2Brhone%2Bfrance/2023"],"j":[91,"https://www.wine.com/product/delas-cotes-du-rhone-saint-esprit-rouge-2023/3304291"],"s":[89,"https://www.wine.com/product/delas-cotes-du-rhone-saint-esprit-rouge-2023/3304291"],"d":[90,"https://whwc.com/delas-freres-cotes-du-rhone-saint-esprit-2023/"]},
+"2023 Château de Saint Cosme Rhône blend (Côtes du Rhône)":{"w":["90","5","https://www.wine-searcher.com/find/de%2Bst%2Bcosme%2Bcote%2Bdu%2Brhone%2Bfrance/2023"],"v":["3.9","1862","https://www.vivino.com/en/chateau-de-saint-cosme-saint-cosme-cotes-du-rhone/w/981448?year=2023"],"j":[91,"https://www.wine.com/product/chateau-de-saint-cosme-cotes-du-rhone-2023/2285632"],"s":[90,"https://www.wine.com/product/chateau-de-saint-cosme-cotes-du-rhone-2023/2285632"]},
 "2023 Marc Brédif Cabernet Franc (Chinon)":{"v":["3.9","133","https://www.vivino.com/en/bredif-marc-chinon-rouge/w/1105395?year=2023"]},
 "2024 Paul Buisse Cabernet Franc (Chinon)":{"v":["3.7","47","https://www.vivino.com/en/paul-buisse-chinon/w/6192480?year=2024"]},
 "2020 Celler Pasanau Ceps Nous Garnacha (Priorat)":{"v":["4.0","113","https://www.vivino.com/en/pasanau-germans-sl-ceps-nous/w/1768954?year=2020"]},
-"2022 Marqués de Cáceres Crianza Tempranillo (Rioja)":{"v":["3.8","1339","https://www.vivino.com/en/bodegas-marques-de-caceres-crianza/w/10247?year=2022"],"w":["88","2","https://www.wine-searcher.com/find/marquis%2Bde%2Bcaceres%2Bcrianza%2Bdoca%2Brioja%2Balta%2Bspain/2022"]},
+"2022 Marqués de Cáceres Crianza Tempranillo (Rioja)":{"v":["3.8","1339","https://www.vivino.com/en/bodegas-marques-de-caceres-crianza/w/10247?year=2022"],"w":["88","2","https://www.wine-searcher.com/find/marquis%2Bde%2Bcaceres%2Bcrianza%2Bdoca%2Brioja%2Balta%2Bspain/2022"],"d":[89,"https://www.binnys.com/wine/red-wines/tempranillo/marques-de-caceres-crianza-181360/"]},
 "2022 Bodegas Ontañón Crianza Tempranillo (Rioja)":{"v":["3.8","74","https://www.vivino.com/en/ontanon-rioja-crianza/w/1271833?year=2022"]},
 "2022 Bodegas Burgo Viejo Crianza Tempranillo (Rioja)":{"v":["3.7","60","https://www.vivino.com/en/burgo-viejo-rioja-crianza/w/1287281?year=2022"]},
-"2022 Bodegas Ramón Bilbao Crianza Tempranillo (Rioja)":{"w":["88","8","https://www.wine-searcher.com/find/ramon%2Bbilbao%2Bcrianza%2Bdoca%2Brioja%2Balta%2Bspain/2022"],"v":["3.9","4948","https://www.vivino.com/en/ramon-bilbao-crianza-rioja/w/77021?year=2022"]},
-"2020 Bodegas Muriel Reserva Tempranillo (Rioja)":{"v":["3.8","92","https://www.vivino.com/en/muriel-reserva/w/2468363?year=2020"]},
-"2020 La Rioja Alta Viña Alberdi Reserva Tempranillo (Rioja)":{"v":["4.1","4531","https://www.vivino.com/en/la-rioja-alta-vina-alberdi-reserva/w/7976?year=2020"]},
-"2020 Beronia Reserva Tempranillo (Rioja)":{"v":["4.0","2897","https://www.vivino.com/en/beronia-rioja-reserva/w/1164695?year=2020"]},
-"2020 Monte Real Reserva Tempranillo (Rioja)":{"v":["3.9","382","https://www.vivino.com/en/monte-real-la-rioja-reserva/w/1576642?year=2020"]},
+"2022 Bodegas Ramón Bilbao Crianza Tempranillo (Rioja)":{"w":["88","8","https://www.wine-searcher.com/find/ramon%2Bbilbao%2Bcrianza%2Bdoca%2Brioja%2Balta%2Bspain/2022"],"v":["3.9","4948","https://www.vivino.com/en/ramon-bilbao-crianza-rioja/w/77021?year=2022"],"s":[87,"https://www.saratogawine.com/product/bodegas-ramon-bilbao-rioja-crianza-2022-750ml/"],"j":[91,"https://www.saratogawine.com/product/bodegas-ramon-bilbao-rioja-crianza-2022-750ml/"],"d":[89,"https://67wine.com/products/ramon-bilbao-rioja-crianza-tempranillo-2022-750ml"]},
+"2020 Bodegas Muriel Reserva Tempranillo (Rioja)":{"v":["3.8","92","https://www.vivino.com/en/muriel-reserva/w/2468363?year=2020"],"j":[91,"https://www.wine.com/product/bodegas-muriel-reserva-2020/4120640"]},
+"2020 La Rioja Alta Viña Alberdi Reserva Tempranillo (Rioja)":{"v":["4.1","4531","https://www.vivino.com/en/la-rioja-alta-vina-alberdi-reserva/w/7976?year=2020"],"j":[93,"https://www.klwines.com/products/details/1940016"],"s":[91,"https://www.klwines.com/products/details/1940016"],"d":[92,"https://www.klwines.com/products/details/1940016"]},
+"2020 Beronia Reserva Tempranillo (Rioja)":{"v":["4.0","2897","https://www.vivino.com/en/beronia-rioja-reserva/w/1164695?year=2020"],"s":[90,"https://www.wine.com/product/bodegas-beronia-rioja-reserva-2020/2873154"],"j":[91,"https://www.klwines.com/products/details/1947151"]},
+"2020 Monte Real Reserva Tempranillo (Rioja)":{"v":["3.9","382","https://www.vivino.com/en/monte-real-la-rioja-reserva/w/1576642?year=2020"],"d":[92,"https://www.klwines.com/products/details/1941872"]},
 "2023 Bodegas Altos de Torona Torre de Ermelo Albariño Albariño (Rías Baixas)":{"v":["3.7","34","https://www.vivino.com/en/altos-de-torona-torre-de-ermelo-albarino/w/1547212?year=2023"]},
 "2023 Lagar de Fornelos Lagar de Cervera Albariño (Rías Baixas)":{"v":["4.1","1084","https://www.vivino.com/en/lagar-de-cervera-albarino/w/1569801?year=2023"]},
 "2022 Precision Wine Cabernet Sauvignon (Napa Valley)":{"w":["89","4","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"]},
-"2023 Precision Cabernet Sauvignon (Napa Valley)":{"w":["88","5","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["3.9","519","https://www.vivino.com/en/precision-cabernet-sauvignon/w/3962552?year=2023"]},
+"2023 Precision Cabernet Sauvignon (Napa Valley)":{"w":["88","5","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["3.9","519","https://www.vivino.com/en/precision-cabernet-sauvignon/w/3962552?year=2023"],"j":[90,"https://www.tri-vin.com/products/brands/precision/precision-cabernet-sauvignon-750ml-2023"]},
 "2021 Precision Wine Cabernet Sauvignon (Napa Valley)":{"w":["88","5","https://www.wine-searcher.com/find/precision%2Bco%2Bcab%2Bsauv%2Bnapa%2Bvalley%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2021"]},
-"2022 Valravn Cabernet Sauvignon (Sonoma County)":{"w":["90","3","https://www.wine-searcher.com/find/valravn%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["3.9","117","https://www.vivino.com/en/valravn-cabernet-sauvignon/w/7337436?year=2022"]},
-"2022 Raeburn Cabernet Sauvignon (Sonoma County)":{"w":["89","3","https://www.wine-searcher.com/find/raeburn%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["3.9","743","https://www.vivino.com/en/raeburn-cabernet-sauvignon/w/11302624?year=2022"]},
-"2022 RouteStock Pinot Noir (Sonoma Coast)":{"v":["4.0","226","https://www.vivino.com/en/routestock-pinot-noir-route-116/w/5901923?year=2022"]},
+"2022 Valravn Cabernet Sauvignon (Sonoma County)":{"w":["90","3","https://www.wine-searcher.com/find/valravn%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["3.9","117","https://www.vivino.com/en/valravn-cabernet-sauvignon/w/7337436?year=2022"],"j":[91,"https://www.wine.com/product/valravn-cabernet-sauvignon-2022/2575178"]},
+"2022 Raeburn Cabernet Sauvignon (Sonoma County)":{"w":["89","3","https://www.wine-searcher.com/find/raeburn%2Bcab%2Bsauv%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["3.9","743","https://www.vivino.com/en/raeburn-cabernet-sauvignon/w/11302624?year=2022"],"j":[92,"https://www.wine.com/product/raeburn-cabernet-sauvignon-2022/2121266"]},
+"2022 RouteStock Pinot Noir (Sonoma Coast)":{"v":["4.0","226","https://www.vivino.com/en/routestock-pinot-noir-route-116/w/5901923?year=2022"],"s":[86,"https://flaskfinewines.com/products/routestock-pinot-noir-sonoma-coast-2022"]},
 "2022 Director's Cut Pinot Noir (Sonoma Coast)":{"v":["4.0","483","https://www.vivino.com/en/francis-ford-coppola-winery-director-s-cut-pinot-noir/w/6275?year=2022"]},
-"2022 La Crema Pinot Noir (Sonoma Coast)":{"v":["3.9","2112","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2022"]},
-"2019 Alexander Valley Vineyards Sin Zin Zinfandel (Sonoma County)":{"v":["3.8","172","https://www.vivino.com/en/alexander-valley-vineyards-sin-zin-zinfandel/w/457?year=2019"],"w":["88","4","https://www.wine-searcher.com/find/alexandervalleyvineyards%2Bwetzel%2Bfmly%2Bestate%2Bsin%2Bzin%2Bzinfandel%2Balex%2Bvalley%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2019"]},
-"2023 Seghesio Zinfandel (Sonoma County)":{"w":["89","2","https://www.wine-searcher.com/find/seghesio%2Bfmly%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["4.0","403","https://www.vivino.com/en/seghesio-winery-sonoma-zinfandel/w/6369?year=2023"]},
-"2022 Valravn Zinfandel (Sonoma County)":{"w":["91","2","https://www.wine-searcher.com/find/valravn%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["4.0","323","https://www.vivino.com/en/valravn-old-vine-zinfandel/w/3934077?year=2022"]},
-"2023 Ravenswood Zinfandel (Dry Creek Valley)":{"w":["91","3","https://www.wine-searcher.com/find/raven%2Bwood%2Bzinfandel%2Bdry%2Bcreek%2Bvalley%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"]},
-"2021 Dry Creek Vineyard Heritage Vines Zinfandel (Sonoma County)":{"w":["90","4","https://www.wine-searcher.com/find/drycreekvineyard%2Bheritage%2Bvines%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2021"]},
-"2020 Dry Creek Vineyard Heritage Vines Zinfandel (Sonoma County)":{"w":["91","2","https://www.wine-searcher.com/find/drycreekvineyard%2Bheritage%2Bvines%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2020"]},
-"2023 Presqu'ile Winery Pinot Noir (Santa Barbara County)":{"v":["3.9","438","https://www.vivino.com/en/presquile-pinot-noir/w/1205384?year=2023"],"w":["90","4","https://www.wine-searcher.com/find/presqu%2Bile%2Bpinot%2Bnoir%2Bsanta%2Bbarbara%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2023"]},
-"2024 Presqu'ile Pinot Noir (Santa Barbara County)":{"w":["90","3","https://www.wine-searcher.com/find/presqu%2Bile%2Bpinot%2Bnoir%2Bsanta%2Bbarbara%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2024"],"v":["4.0","80","https://www.vivino.com/en/presquile-pinot-noir/w/1205384?year=2024"]},
+"2022 La Crema Pinot Noir (Sonoma Coast)":{"v":["3.9","2112","https://www.vivino.com/en/la-crema-sonoma-coast-pinot-noir/w/9108?year=2022"],"s":[91,"https://www.voyageursduvin.com/en/GenerateTastingNotePDF.aspx?Id=1659#page=2"]},
+"2019 Alexander Valley Vineyards Sin Zin Zinfandel (Sonoma County)":{"v":["3.8","172","https://www.vivino.com/en/alexander-valley-vineyards-sin-zin-zinfandel/w/457?year=2019"],"w":["88","4","https://www.wine-searcher.com/find/alexandervalleyvineyards%2Bwetzel%2Bfmly%2Bestate%2Bsin%2Bzin%2Bzinfandel%2Balex%2Bvalley%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2019"],"j":[90,"https://www.wine.com/product/alexander-valley-vineyards-sin-zin-zinfandel-2019/1125389"]},
+"2023 Seghesio Zinfandel (Sonoma County)":{"w":["89","2","https://www.wine-searcher.com/find/seghesio%2Bfmly%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["4.0","403","https://www.vivino.com/en/seghesio-winery-sonoma-zinfandel/w/6369?year=2023"],"s":[90,"https://www.wine.com/product/seghesio-sonoma-zinfandel-2023/2873252"]},
+"2022 Valravn Zinfandel (Sonoma County)":{"w":["91","2","https://www.wine-searcher.com/find/valravn%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2022"],"v":["4.0","323","https://www.vivino.com/en/valravn-old-vine-zinfandel/w/3934077?year=2022"],"j":[91,"https://www.wine.com/product/valravn-sonoma-zinfandel-2022/1655257"]},
+"2023 Ravenswood Zinfandel (Dry Creek Valley)":{"w":["91","3","https://www.wine-searcher.com/find/raven%2Bwood%2Bzinfandel%2Bdry%2Bcreek%2Bvalley%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2023"],"s":[93,"https://www.wine.com/product/ravenswood-dry-creek-valley-zinfandel-2023/3119551"],"j":[91,"https://www.wine.com/product/ravenswood-dry-creek-valley-zinfandel-2023/3119551"]},
+"2021 Dry Creek Vineyard Heritage Vines Zinfandel (Sonoma County)":{"w":["90","4","https://www.wine-searcher.com/find/drycreekvineyard%2Bheritage%2Bvines%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2021"],"s":[91,"https://www.wine.com/product/dry-creek-vineyard-heritage-vines-zinfandel-2021/1328160"]},
+"2020 Dry Creek Vineyard Heritage Vines Zinfandel (Sonoma County)":{"w":["91","2","https://www.wine-searcher.com/find/drycreekvineyard%2Bheritage%2Bvines%2Bzinfandel%2Bsonoma%2Bcounty%2Bnorth%2Bcoast%2Bcalifornia%2Busa/2020"],"s":[93,"https://www.wine.com/product/dry-creek-vineyard-heritage-vines-zinfandel-2020/1158167"]},
+"2023 Presqu'ile Winery Pinot Noir (Santa Barbara County)":{"v":["3.9","438","https://www.vivino.com/en/presquile-pinot-noir/w/1205384?year=2023"],"w":["90","4","https://www.wine-searcher.com/find/presqu%2Bile%2Bpinot%2Bnoir%2Bsanta%2Bbarbara%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2023"],"d":[93,"https://www.zachys.com/collections/pinot-noir/products/569012"]},
+"2024 Presqu'ile Pinot Noir (Santa Barbara County)":{"w":["90","3","https://www.wine-searcher.com/find/presqu%2Bile%2Bpinot%2Bnoir%2Bsanta%2Bbarbara%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2024"],"v":["4.0","80","https://www.vivino.com/en/presquile-pinot-noir/w/1205384?year=2024"],"j":[92,"https://www.binnys.com/wine/red-wines/pinot-noir/presquile-pinot-noir-179199/"],"d":[91,"https://www.binnys.com/wine/red-wines/pinot-noir/presquile-pinot-noir-179199/"]},
 "2021 The Paring Pinot Noir (Santa Barbara County)":{"v":["3.8","76","https://www.vivino.com/en/the-paring-pinot-noir/w/1189750?year=2021"]},
 "2023 Maddalena Wines Cabernet Sauvignon (Paso Robles)":{"v":["3.9","89","https://www.vivino.com/en/maddalena-wines-cabernet-sauvignon/w/6860?year=2023"]},
 "2023 Textbook Cabernet Sauvignon (Paso Robles)":{"v":["4.0","467","https://www.vivino.com/en/textbook-cabernet-sauvignon/w/94097?year=2023"]},
-"2023 Smith & Hook Reserve Cabernet Sauvignon (Paso Robles)":{"w":["92","2","https://www.wine-searcher.com/find/smith%2Bhook%2Brsrv%2Bcab%2Bsauv%2Bpaso%2Brobles%2Bst%2Bluis%2Bobispo%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["4.0","63","https://www.vivino.com/en/smith-hook-reserve-cabernet-sauvignon/w/9119066?year=2023"]},
-"2023 Ken Wright Pinot Noir (Willamette Valley)":{"v":["4.1","1283","https://www.vivino.com/en/ken-wright-cellars-willamette-valley-pinot-noir/w/1200215?year=2023"]},
+"2023 Smith & Hook Reserve Cabernet Sauvignon (Paso Robles)":{"w":["92","2","https://www.wine-searcher.com/find/smith%2Bhook%2Brsrv%2Bcab%2Bsauv%2Bpaso%2Brobles%2Bst%2Bluis%2Bobispo%2Bcounty%2Bcentral%2Bcoast%2Bcalifornia%2Busa/2023"],"v":["4.0","63","https://www.vivino.com/en/smith-hook-reserve-cabernet-sauvignon/w/9119066?year=2023"],"j":[93,"https://www.wine.com/product/smith-and-hook-reserve-cabernet-sauvignon-2023/3187973"]},
+"2023 Ken Wright Pinot Noir (Willamette Valley)":{"v":["4.1","1283","https://www.vivino.com/en/ken-wright-cellars-willamette-valley-pinot-noir/w/1200215?year=2023"],"s":[92,"https://www.wine.com/product/ken-wright-cellars-willamette-valley-pinot-noir-2023/1979203"]},
 "2021 Columbia Winery Merlot (Columbia Valley (WA))":{"v":["3.8","26","https://www.vivino.com/en/columbia-winery-merlot/w/5970?year=2021"]},
-"2019 Intrinsic Cabernet Sauvignon (Columbia Valley (WA))":{"v":["3.9","119","https://www.vivino.com/en/intrinsic-cabernet-sauvignon/w/4388561?year=2019"],"w":["90","3","https://www.wine-searcher.com/find/intrinsic%2Bcab%2Bsauv%2Bcolumbia%2Bvalley%2Bwashington%2Busa/2019"]},
-"2022 Substance Cs Cabernet Sauvignon (Columbia Valley (WA))":{"w":["91","4","https://www.wine-searcher.com/find/substance%2Bc%2Bs%2Bcab%2Bsauv%2Bcolumbia%2Bvalley%2Bwashington%2Busa/2022"]},
-"2022 Greenwing Cabernet Sauvignon (Columbia Valley (WA))":{"v":["3.9","526","https://www.vivino.com/en/greenwing-cabernet-sauvignon/w/7262487?year=2022"]},
+"2019 Intrinsic Cabernet Sauvignon (Columbia Valley (WA))":{"v":["3.9","119","https://www.vivino.com/en/intrinsic-cabernet-sauvignon/w/4388561?year=2019"],"w":["90","3","https://www.wine-searcher.com/find/intrinsic%2Bcab%2Bsauv%2Bcolumbia%2Bvalley%2Bwashington%2Busa/2019"],"j":[91,"https://www.wine.com/product/intrinsic-cabernet-sauvignon-2019/979609"]},
+"2022 Substance Cs Cabernet Sauvignon (Columbia Valley (WA))":{"w":["91","4","https://www.wine-searcher.com/find/substance%2Bc%2Bs%2Bcab%2Bsauv%2Bcolumbia%2Bvalley%2Bwashington%2Busa/2022"],"j":[92,"https://www.wine.com/product/substance-cabernet-sauvignon-2022/2283508"]},
+"2022 Greenwing Cabernet Sauvignon (Columbia Valley (WA))":{"v":["3.9","526","https://www.vivino.com/en/greenwing-cabernet-sauvignon/w/7262487?year=2022"],"j":[91,"https://www.wine.com/product/greenwing-cabernet-sauvignon-2022/2105425"]},
 "2019 Kirkland Signature Barolo":{"w":["89","4","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2019"]},
 "2020 Kirkland Signature Barolo":{"w":["91","2","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2020"]},
 "2021 Kirkland Signature Barolo":{"w":["89","3","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2021"],"v":["3.8","658","https://www.vivino.com/en/kirkland-signature-barolo/w/8103001?year=2021"]},
 "2022 Kirkland Signature Barolo":{"w":["90","2","https://www.wine-searcher.com/find/kirkland%2Bsignature%2Bdocg%2Bbarolo%2Bpiemonte%2Bitaly/2022"]},
-"2022 E. Guigal Côtes du Rhône":{"v":["3.8","1801","https://www.vivino.com/en/e-guigal-cotes-du-rhone-rouge/w/7773?year=2022"],"w":["89","9","https://www.wine-searcher.com/find/e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance/2022"]},
+"2022 E. Guigal Côtes du Rhône":{"v":["3.8","1801","https://www.vivino.com/en/e-guigal-cotes-du-rhone-rouge/w/7773?year=2022"],"w":["89","9","https://www.wine-searcher.com/find/e%2Bguigal%2Bcote%2Bdu%2Brhone%2Bfrance/2022"],"s":[89,"https://vineriawine.com/product/guigal-cotes-du-rhone/"]},
 "2023 Georges Duboeuf Nouveau (Beaujolais-Villages)":{"w":["87","2","https://www.wine-searcher.com/find/george%2Bduboeuf%2Bvillage%2Bnouveau%2Bbeaujolais%2Bfrance/2023"]},
-"2022 Château de Villegeorge":{"w":["89",null,"https://www.wine-searcher.com/find/villegeorge"]}}
+"2022 Château de Villegeorge":{"w":["89",null,"https://www.wine-searcher.com/find/villegeorge"]},
+"2023 Bodega Renacer Punto Final Malbec (Mendoza)":{"j":[89,"https://www.winetransit.com/wine/red-wine/malbec/punto-final-malbec-750-ml-21531.html"]},
+"2022 Calcu Gran Reserva Carmenere (Colchagua Valley)":{"j":[92,"https://www.wine.com/product/calcu-gran-reserva-carmenere-2022/2078571"]},
+"2022 Cellier des Dauphins Réserve Rhône blend (Côtes du Rhône)":{"j":[90,"https://www.wine.com/product/cellier-des-dauphins-reserve-cotes-du-rhone-2022/2486619"]},
+"2021 Alain de la Treille Sauvignon Blanc (Touraine)":{"j":[90,"https://www.wine.com/product/alain-de-la-treille-touraine-sauvignon-blanc-2021/1086871"]},
+"2022 Fattoria di Valiano Sangiovese-Merlot (Chianti Classico)":{"j":[91,"https://shop.gedex.ch/pi/Wein/Rote-Flaschenweine/Chianti-Classico-DOCG-Fattoria-di-Valiano.html"]},
+"2021 Bodega Martínez Lacuesta Cuvée Tempranillo (Rioja)":{"j":[92,"https://devinosymas.com/espana/martinez-lacuesta-crianza-cuvee/"]},
+"2021 Bodegas Taron Crianza Tempranillo (Rioja)":{"d":[95,"https://www.finewinedirect.co.uk/products/bodegas-taron-crianza-rioja-alta-2021-95-points-decanter"]},
+"2021 Bodegas Faustino Crianza Tempranillo (Rioja)":{"j":[91,"https://www.wine.com/product/faustino-crianza-2021/2538978"]},
+"2021 Viñedos Sierra Cantabria Única Reserva Tempranillo (Rioja)":{"s":[92,"https://vintagemattituck.com/collections/new-arrivals/products/11555-sierra-cantabria-reserva-unica"]},
+"2021 Altanza Crianza Tempranillo (Rioja)":{"s":[88,"https://www.binnys.com/wine/red-wines/tempranillo/bodegas-altanza-crianza-179562/"],"j":[91,"https://www.binnys.com/wine/red-wines/tempranillo/bodegas-altanza-crianza-179562/"],"d":[89,"https://www.binnys.com/wine/red-wines/tempranillo/bodegas-altanza-crianza-179562/"]},
+"2022 Rectoral do Umia Pedra da Auga Albariño (Rías Baixas)":{"j":[90,"https://rectoraldoumia.com/our-wines/pedra-da-auga/?lang=en"]},
+"2021 Pazo Cilleiro Albariño (Rías Baixas)":{"j":[91,"https://www.wine.com/product/pazo-cilleiro-albarino-2021/979651"],"d":[92,"https://www.wine.com/product/pazo-cilleiro-albarino-2021/979651"]},
+"2022 IDE Lamplighter Cabernet Sauvignon (Sonoma County)":{"d":[94,"https://internetwines.com/collections/top-sellers/products/ide-cabernet-sauvignon-lamplighter-2022-sonoma-county"]},
+"2021 J. Lohr Seven Oaks Cabernet Sauvignon (Paso Robles)":{"j":[91,"https://www.wine.com/product/j-lohr-estates-seven-oaks-cabernet-sauvignon-2021/1618007"]},
+"2021 Hugh Hamilton Wines The Rascal Shiraz (McLaren Vale)":{"j":[92,"https://www.wine.com/product/hugh-hamilton-the-rascal-shiraz-2021/4120719"],"s":[90,"https://www.wine.com/product/hugh-hamilton-the-rascal-shiraz-2021/4120719"]},
+"2022 Los Vascos Cromas Gran Reserva Carmenere (Colchagua Valley)":{"s":[90,"https://www.wine.com/product/los-vascos-cromas-gran-reserva-carmenere-2022/3644726"]},
+"2020 Maquis Gran Reserva Carmenère (Colchagua Valley)":{"j":[91,"https://www.wine.com/product/maquis-gran-reserva-carmenere-2020/1978723"]},
+"2022 Château Cap Léon Veyrin Cru Bourgeois Supérieur Bordeaux-Style Red Blend (Listrac-Médoc)":{"s":[88,"https://www.ploc.co/observintoire/vins/chateau-cap-leon-veyrin-2022-rouge-7af3a/"],"d":[91,"https://www.ploc.co/observintoire/vins/chateau-cap-leon-veyrin-2022-rouge-7af3a/"]},
+"2024 Domaine du Chêne Vert Syrah (Crozes-Hermitage)":{"d":[91,"https://www.weinco.ch/produkt/domaine-du-chene-vert-crozes-hermitage-rouge-2024-50010873.2024"]},
+"2020 Domaine des Remizières Syrah (Crozes-Hermitage)":{"d":[91,"https://www.klwines.com/products/details/1586196"]},
+"2023 Delas Frères Les Launes Syrah (Crozes-Hermitage)":{"j":[91,"https://www.b-21.com/2023-Delas-Crozes-Hermitage-Les-Launes-Rouge/productinfo/FRDESY23AE/"]},
+"2021 Delas Frères Les Launes Syrah (Crozes-Hermitage)":{"j":[91,"https://www.klwines.com/products/details/1854540"]},
+"2022 Domaine Durand Les Coteaux Syrah (Saint-Joseph)":{"s":[92,"https://www.wine.com/product/eric-et-joel-durand-saint-joseph-les-coteaux-2022/1834992"]},
+"2021 Fritz Haag Trocken Riesling (Mosel)":{"j":[91,"https://www.klwines.com/products/details/1634176"]},
+"2023 Nik Weis St. Urbans-Hof Estate Old Vines Riesling (Mosel)":{"s":[90,"https://www.regalwine.com/wine/riesling-qba/"]},
+"2022 Mohua Pinot Noir (Central Otago)":{"j":[91,"https://www.wine.com/product/mohua-pinot-noir-2022/4122653"],"d":[88,"https://awards.decanter.com/DWWA/2026/wines/784170"]},
+"2022 Innocent Bystander Pinot Noir (Central Otago)":{"j":[92,"https://www.wine.com/product/innocent-bystander-central-otago-pinot-noir-2022/1770421"]},
+"2021 Innocent Bystander Pinot Noir (Central Otago)":{"s":[89,"https://www.saratogawine.com/product/innocent-bystander-pinot-noir-central-otago-2021-750ml/"]},
+"2019 Akitu A2 Pinot Noir (Central Otago)":{"j":[92,"https://www.bbr.com/products-20198068307-2019-akitu-a2-pinot-noir-central-otago-new-zealand"]},
+"2020 Altanza Reserva Tempranillo (Rioja)":{"j":[91,"https://www.altanza.com/vinos/altanza-reserva/"]},
+"2022 Twenty Rows Reserve Cabernet Sauvignon (Napa Valley)":{"j":[91,"https://www.saratogawine.com/product/twenty-rows-cabernet-sauvignon-reserve-2022-750ml/"]},
+"2022 Ron Rubin (Russian River Valley)":{"j":[90,"https://www.wine.com/product/ron-rubin-russian-river-valley-pinot-noir-2022/2000233"]},
+"2021 DNA VIneyards Estate Pinot Noir (Russian River Valley)":{"s":[91,"https://static1.squarespace.com/static/643d8c2f3fee9f4fa2aace91/t/66186baf4f7acb50f58230f1/1712876464891/Press%2B10-23%2BDNA_Vinyards_wine_spectator_Updated_Flyer_Oct_2023%2B%281%29.pdf#page=1"]},
+"2022 Rodney Strong Cabernet Sauvignon (Sonoma County)":{"d":[93,"https://www.saratogawine.com/product/rodney-strong-cabernet-sauvignon-sonoma-county-2022-750ml/"]},
+"2023 Valravn Pinot Noir (Sonoma County)":{"j":[91,"https://www.wine.com/product/valravn-pinot-noir-2023/2605968"]},
+"2023 St. Francis Pinot Noir (Sonoma County)":{"j":[91,"https://www.wine.com/product/st-francis-sonoma-county-pinot-noir-2023/3168844"]},
+"2023 IDE Alcalde Pinot Noir (Sonoma County)":{"d":[93,"https://www.grapex.com/ide-wines-alcalde-pinot-noir/"]},
+"2023 St. Francis Winery & Vineyards Old vines Zinfandel (Sonoma County)":{"j":[90,"https://www.wine.com/product/st-francis-old-vines-zinfandel-2023/4123817"]},
+"2023 La Crema Pinot Noir (Willamette Valley)":{"s":[91,"https://www.wine.com/product/la-crema-willamette-valley-pinot-noir-2023/2548268"]},
+"2022 Novelty Hill Merlot (Columbia Valley (WA))":{"s":[90,"https://www.wine.com/product/novelty-hill-merlot-2022/2132357"]},
+"2024 Requiem Cabernet Sauvignon (Columbia Valley (WA))":{"j":[92,"https://www.klwines.com/products/details/2104943"]},
+"2019 Aresca Costareto Barolo":{"j":[92,"https://www.tri-vin.com/products/brands/aresca/costareto-aresca-barolo-750ml-2019"],"e":[91,"https://www.tri-vin.com/products/brands/aresca/costareto-aresca-barolo-750ml-2019"]},
+"2019 Cascina Boschetti Gomba Barolo":{"j":[93,"https://waterfordwine.com/products/cascina-19-boschetti-barolo-docg"],"v":["3.9","250","https://www.vivino.com/it/azienda-gomba-ss-agricola-barolo/w/1122911?year=2019"]},
+"2022 Veramonte Carménère (Colchagua Valley)":{"d":[88,"https://awards.decanter.com/DWWA/2025/wines/776273"]},
+"2023 Domaine des Nugues Gamay (Beaujolais-Villages)":{"j":[91,"https://wineseekr.com/fr/wine/561263"]},
+"2021 Viña Eguía Reserva Tempranillo (Rioja)":{"d":[90,"https://awards.decanter.com/DWWA/2026/wines/795068"]},
+"2023 Castle Rock Pinot Noir (Willamette Valley)":{"j":[89,"https://castlerockwinery.com/product/pinot-noir-willamette-valley-2/"]},
+"2023 Viña San Pedro 1865 Selected Vineyards Carmenère (Colchagua Valley)":{"d":[97,"https://awards.decanter.com/DWWA/2026/wines/780155"]},
+"2020 Bodegas Faustino V Reserva Tempranillo-Mazuelo (Rioja)":{"j":[90,"https://www.winebow.com/our-brands/bodegas-faustino"],"d":[87,"https://awards.decanter.com/DWWA/2026/wines/793496"]},
+"2023 Angels & Cowboys Pinot Noir (Sonoma County)":{"j":[90,"https://finewinecellars.us/collections/pinot-noir/products/angels-cowboys-pinot-noir-sonoma-county-2022"]},
+"2021 Collina San Ponzio Barolo":{"v":["4.1","86","https://www.vivino.com/en/collina-san-ponzio-linea-1878-barolo/w/1793310?year=2021"]}}
 // Bottle scores only. The regional vintage chart never contributes to this score.
 const bands=[
  [94,'Exceptional','purple'],[92,'Outstanding','green'],[90,'Excellent','blue'],
@@ -879,41 +944,53 @@ const bands=[
 ]
 const tierFor=points=>bands.find(([minimum])=>points>=minimum)
 const sourceKey=w=>(w.year||w.id.slice(-4))+' '+w.name
+const criticNames={e:'Wine Enthusiast',s:'Wine Spectator',j:'James Suckling',d:'Decanter'}
+const confidenceLevels=['High confidence','Medium confidence','Single source']
 function scoreWine(w,ratings=publicRatings[sourceKey(w)]||{}){
- const parts=[]
- function include(title,raw,url,points,weight,n){
-  if(!url||!Number.isFinite(points)||points<50||points>100||!(weight>0))return
-  parts.push({title,raw,url,points,weight,n})
+ const parts=[],excluded=[]
+ function include(code,title,raw,url,points,weight,n){
+  if(!url?.startsWith('https://')||!Number.isFinite(points)||points<50||points>100||!(weight>0))return
+  parts.push({code,title,raw,url,points,weight,n})
  }
- if(w.points)include(w.critic,w.points+'/100',w.review,w.points,30)
+ // One rating per publication per vintage. A quoted review is the same source.
+ for(const [code,title] of Object.entries(criticNames)){
+  const primary=w.points&&w.critic?.split(' via ')[0]===title
+  const [raw,url]=primary?[w.points,w.review]:ratings[code]||[]
+  if(raw)include(code,primary?w.critic:title,raw+'/100',url,Number(raw),1,url?.includes('awards.decanter.com/')?'World Wine Awards':'')
+ }
+ const critics=parts.length
+ for(const p of parts)p.weight=60/critics
  if(ratings.w){
   const [raw,n,url]=ratings.w
-  // When the direct critic may also be in the aggregate, discount one review.
-  const weight=parts.length?25*(n?1-1/Number(n):.5):25
-  include('Wine-Searcher',raw+'/100',url,Number(raw),weight,n&&n+' critic reviews')
+  // Unknown overlap is estimated conservatively, without inventing additional critics.
+  const count=Number(n)
+  const weight=critics===0?15:count>0?15*Math.max(0,1-critics/count):0
+  if(weight)include('w','Wine-Searcher',raw+'/100',url,Number(raw),weight,n&&n+' critic reviews')
+  else excluded.push({url,title:'Wine-Searcher · '+raw+'/100',reason:'Excluded for possible overlap with direct reviews.'})
  }
- for(const [code,name,base] of [['c','CellarTracker',25],['v','Vivino',20]]){
+ for(const [code,name,base] of [['c','CellarTracker',15],['v','Vivino',10]]){
   if(!ratings[code])continue
   const [raw,n,url]=ratings[code],stars=code==='v'
-  const influence=Math.min(1,Number(String(n).replaceAll(',',''))/50)
-  include(name,raw+(stars?'/5':'/100'),url,stars?50+10*Number(raw):Number(raw),base*influence,n+' ratings')
+  const votes=Number(String(n).replaceAll(',',''))
+  if(!Number.isFinite(votes)||votes<=0||stars&&(raw<1||raw>5))continue
+  include(code,name,raw+(stars?'/5':'/100'),url,stars?50+10*Number(raw):Number(raw),base*Math.min(1,votes/50),n+' ratings')
  }
  if(!parts.length)return null
  const total=parts.reduce((sum,s)=>sum+s.weight,0)
  const mean=parts.reduce((sum,s)=>sum+s.points*s.weight,0)/total
- // Round only the final score. Make displayed whole percentages sum to 100.
  let acc=0,last=0
  for(const part of parts){
   acc+=part.weight
-  const rounded=Math.round(100*acc/total)
-  part.share=rounded-last
+  const rounded=Math.round(1000*acc/total)
+  part.share=(rounded-last)/10
   last=rounded
  }
  const points=Math.round((mean+1e-9)*10)/10
- return {points,band:tierFor(points),parts}
+ const confidence=confidenceLevels[parts.length>=4?0:parts.length>=2?1:2]
+ return {points,band:tierFor(points),parts,confidence,excluded}
 }
 const scoutPoints=w=>w.scout?.points??w.points??0
-const fitsTier=(w,f)=>!!w.scout?.band&&(!f.tier||w.scout.band[1]===f.tier)
+const fitsTier=(w,f)=>!!w.scout?.band&&(!f.tier||w.scout.band[1]===f.tier)&&(!f.confidence||f.confidence===w.scout.confidence)
 function scoutBadge(w){
  const score=w?.scout
  if(!score?.band)return ''
@@ -923,10 +1000,18 @@ function scoutBadge(w){
 function scoreGuide(){
  return `<details class="score-guide"><summary>How the Grape Scout Score works</summary>
  <div class="tier-grid">${bands.map(([low,name,color],i)=>`<span class="${color}"><span class="scout-dot"></span>${name} <b>${low}–${i?bands[i-1][0]-.1:100}</b></span>`).join('')}</div>
- <p>These are Grape Scout’s tiers for $12–$29 bottles. Gold vintage scores rate the region and year separately. Price only affects value ranking.</p>
- <p>We match the exact wine and vintage. Base weights are 30% for the direct review (usually Wine Enthusiast), 25% for Wine-Searcher, 25% for CellarTracker and 20% for Vivino. CellarTracker is currently a link only and contributes no points.</p>
- <p>Vivino stars convert to 50 plus 10 times the stars. For example, 4.0 becomes 90 points. Community ratings with fewer than 50 votes get proportionally less weight. When a direct review is present, we reduce Wine-Searcher’s weight by one critic’s share, or half if the count is unknown, to allow for overlap.</p>
- <p>We divide by the total weight of available scores and round to one decimal. With one source you see that rating alone, converted if needed. Scores below 85 stay out of recommendations. Open the source count under a bottle to see the calculation.</p></details>`
+ <p>We match the bottle and vintage. The gold score rates the year in that region. Price affects the value ranking only.</p>
+ <h4>What goes into the score?</h4>
+ <div class="weights"><b>60%</b><span>Professional critics<br><small>Wine Enthusiast, Wine Spectator, James Suckling and Decanter share this weight equally when available.</small></span>
+ <b>15%</b><span>Wine-Searcher critic average</span>
+ <b>15%</b><span>CellarTracker<br><small>Links only for now. No scores included.</small></span>
+ <b>10%</b><span>Vivino</span></div>
+ <p>Only available ratings count. We divide by their total weight and round the result to one decimal. One rating stands alone. Wines below 85 stay out of recommendations.</p>
+ <p>Each critic counts once, including reviews quoted by stores. We cut Wine-Searcher’s weight by one review per direct critic to reduce possible overlap. If that leaves no reviews or the count is unknown, we omit the average when we have a direct rating.</p>
+ <p>Vivino stars convert to 50 plus 10 times the stars, so 4.0 becomes 90. Community scores with fewer than 50 votes get proportionally less weight.</p>
+ <h4>How many sources contributed?</h4>
+ <p>High confidence means 4 or more sources, medium means 2 or 3, and single source means 1. Confidence measures coverage. It doesn’t change the score or tell you whether critics agree.</p>
+ <p>Open any rating to see the original scores, links and weights. Ratings are a December 2026 snapshot.</p></details>`
 }
 
 function scored(w){
@@ -1204,6 +1289,11 @@ function enlarge(w){
 }
 $('photo').onclick=e=>{if(e.target===$('photo')||e.target===$('backToWines'))$('photo').close()}
 const sourceCount=w=>w.scout.parts.length+(w.scout.parts.length===1?' source':' sources')
+function coverage(w){
+ const {confidence,parts}=w.scout
+ const level=parts.length>=4?3:parts.length>=2?2:1
+ return ' <span class="coverage" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=level?'on':'')+'"></i>').join('')+'</span>'+confidence
+}
 function opinions(w){
  const year=w.year||w.id.slice(-4)
  const {w:critic,v:crowd,n:note,c:cellar}=publicRatings[sourceKey(w)]||{}
@@ -1211,9 +1301,11 @@ function opinions(w){
  const query=encodeURIComponent(year+' '+name.replace(/[()]/g,''))
  const score=w.scout
  const links=score?.parts.map(p=>`<div class="part">${link(p.url,p.title+' · '+p.raw)}<small>${p.n?p.n+' · ':''}${p.points} pts × ${p.share}%</small></div>`).join('')||''
- return `<details class="opinions"><summary>${score?sourceCount(w)+' · '+(score.parts.length>1?'Score breakdown':'View rating'):'Check ratings'}</summary>
+ return `<details class="opinions"><summary>${score?coverage(w)+'<span class="howmany">'+(score.parts.length>1?sourceCount(w)+' · Score breakdown':'View rating')+'</span>':'Check ratings'}</summary>
  ${links}
- ${score?`<div class="math">${score.parts.length>1?'Weighted score':'Single source'} · ${score.points}/100<br>December 2026 · weights shown rounded</div>`:''}
+ ${score?.excluded.map(p=>'<div class="excluded">'+link(p.url,p.title)+p.reason+'</div>').join('')||''}
+ ${w.critic==='Costco Wine Blog'?'<div class="excluded">'+link(w.review,'Costco Wine Blog · price only')+'</div>':''}
+ ${score?`<div class="math">${score.parts.length>1?'Weighted score':'Single source'} · ${score.points}/100<br>December 2026 · rounded weights</div>`:''}
  ${!crowd?link('https://www.vivino.com/search/wines?q='+query,'Search Vivino'):''}
  ${note?'<div>Vivino profile · '+note+'</div>':''}
  ${!critic?link(ws+'find/'+(w.search||encodeURIComponent(normalize(name).replaceAll(' ','+')))+'/'+year,'Search Wine-Searcher'):''}
@@ -1502,6 +1594,7 @@ const fields={
  grape:['Grape',unique(regions.flatMap(r=>r.grapes.split(', ')))],
  style:['Style',['Red','White']],
  tier:['Grape Scout tier',bands.map(b=>b[1])],
+ confidence:['Score confidence',confidenceLevels],
  score:['Vintage score',['95+','93+','90+','Below 90']],
  price:['Bottle price',Object.keys(priceBands)],
  store:['Michigan leads',['All listings','Grand Rapids','Meijer','Woods Wholesale Wine','Exact year listed']]
@@ -1513,7 +1606,7 @@ function results(f=filters,scope=mode){
   if(!words.every(word=>r.names.includes(word)||scope==='skip'&&r.warnings.some(w=>normalize(w.name).includes(word))))return false
   if(f.year&&r.year!==+f.year||f.region&&r.region!==f.region&&locationName(r)!==f.region||f.country&&r.country!==f.country||f.grape&&!r.grapes.split(', ').includes(f.grape)||f.style&&(r.white?'White':'Red')!==f.style)return false
   if(f.score&&(!r.score||(f.score==='Below 90'?r.score>=90:r.score<parseInt(f.score))))return false
-  if((f.price||f.store||f.tier)&&!firstOffer(r,f))return false
+  if((f.price||f.store||f.tier||f.confidence)&&!firstOffer(r,f))return false
   return true
  }).sort((a,b)=>sorts[$('sort').value](a,b)||byRank(a,b))
 }
@@ -1531,7 +1624,7 @@ function card(r){
  <button class="save" data-save="${key}" aria-pressed="${on}" aria-label="${on?'Unsave':'Save'} ${year} ${region} ${r.grapes}"><i>${icon('bookmark')}</i></button>
  <div class="bio"><div><div class="country"><span>${flags[r.country]}</span>${locationName(r)}</div>
  <h3><button class="open" data-open="${key}" aria-label="${year} ${region}, ${r.grapes}">${region}</button></h3>${vines(r)}</div>${seal(r)}</div>
- <div class="foot">${skip?'<strong>84 pts</strong>':b?'<strong>$'+b.price.toFixed(2)+'</strong>':''}<span>${label}</span><i>${icon('arrow')}</i></div>${!skip&&b?.scout?.band?`<div class="card-score">${scoutBadge(b)}<small>${sourceCount(b)}</small></div>`:''}${alert}</article>`
+ <div class="foot">${skip?'<strong>84 pts</strong>':b?'<strong>$'+b.price.toFixed(2)+'</strong>':''}<span>${label}</span><i>${icon('arrow')}</i></div>${!skip&&b?.scout?.band?`<div class="card-score">${scoutBadge(b)}<small>${coverage(b)}${b.scout.parts.length>1?' · '+sourceCount(b):''}</small></div>`:''}${alert}</article>`
 }
 function render(){
  const list=results(),nf=Object.keys(filters).length
